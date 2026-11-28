@@ -110,3 +110,64 @@ The agent stores procedural knowledge such as:
 This is not a chatbot.
 
 It is a self-improving AI Project Analyst that executes code to analyze project data, learns how our PMO prefers reports to be generated, and continuously improves its outputs over time.
+
+
+
+
+## Sources for the PoC
+
+Procedural Memory
+ Agents learn successful processes and improve future executions.
+ Link: https://devblogs.microsoft.com/foundry/memory-build2026/
+
+ Other source: https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory?tabs=conversational-agent
+ 
+
+Agent Memory in Foundry Agent Service
+ How agents learn from experience and reuse knowledge.
+ Link: https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/agents-can-learn-with-memory-in-microsoft-foundry-agent-service/4535431
+
+Long-Running Agent Resilience
+ Persistent execution, recovery, and long-running workflows.
+ Link: https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience
+
+Hosted Agents at Ignite 2026
+ Long-running execution, memory snapshots, and production-ready agents.
+ Link: https://devblogs.microsoft.com/foundry/hosted-agents-foundry-agent-service-ignite-2026/
+
+Code Interpreter for Foundry Agents
+ Agents generate and execute Python for analysis, charts, and automation.
+ Link: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter
+
+New Hosted Agents in Foundry Agent Service
+ Agentic code execution, file handling, memory, and scalable compute.
+ Link: https://devblogs.microsoft.com/foundry/introducing-the-new-hosted-agents-in-foundry-agent-service-secure-scalable-compute-built-for-agents/
+
+Why these matter for the PoC
+Procedural Memory → Self-improving behavior.
+Long-Running Agents → Continuous execution and resilience.
+Code Interpreter → Real analysis through code execution.
+Sources
+which of these are the most important for my PoC create a diagram that shows the relationship between them pls
+
+For your PoC, I would focus on only 3 capabilities.
+
+## Priority Ranking
+
+🥇 Procedural Memory
+
+Core differentiator of the "Self-Improving Project Analyst".
+Shows the agent learning reporting standards and processes.
+Without this, it's just another analyst agent.
+
+🥈 Code Interpreter / Agentic Code Execution
+
+Creates the "wow factor".
+Agent performs actual calculations, creates charts, analyzes RAID logs and project metrics.
+Demonstrates the agent doing work instead of answering questions.
+
+🥉 Long-Running Hosted Agents
+
+Makes the solution enterprise-grade.
+Enables complex analyses, background execution, recovery and persistence.
+Good capability to mention, even if the PoC only lightly demonstrates it.
