@@ -42,8 +42,14 @@ The resource group, Foundry resource and project are separate from any existing 
 Access control (IAM) is not a separate service, so searching "access control" in the portal only finds unrelated items such as *Billing access control*. It is a page inside each resource:
 
 1. In the portal's top search bar, search for `sir-foundry-demo` and open the Foundry resource (type *Foundry*).
-2. In its left menu, click **Access control (IAM)** → **Check access** → **View my access**, and confirm your account has the **Azure AI User** role. Owner alone does not grant the data actions the agent needs.
-3. If it is missing: **+ Add** → **Add role assignment** → search *Azure AI User* → **Next** → **+ Select members** → your account → **Review + assign**. It can take a few minutes to apply.
+2. In its left menu, click **Access control (IAM)** → **Check access** → **View my access**, and confirm your account has the **Foundry User** role. The Azure **Owner** role alone is not enough: it manages the resource but has no data actions, so it cannot call models or run agents.
+3. If it is missing: **+ Add** → **Add role assignment** → search *Foundry User* → **Next** → **+ Select members** → your account → **Review + assign**. It can take a few minutes to apply.
+
+About the role (source: [Role-based access control for Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry), updated 2026-11-18):
+
+- **Foundry User** is the least-privilege role for developers building and testing agents programmatically. It was previously named **Azure AI User**; the role ID and permissions did not change, and some screens may still show the old name while the rename rolls out.
+- When you create the resource from the portal and are allowed to assign roles (for example, Owner on the subscription), the portal assigns **Foundry User** to you automatically. It is not automatic when the resource is created from the CLI or SDK.
+- Do not use **Azure AI Developer**: despite its name, it applies to Azure Machine Learning workspaces and Foundry hubs, not Foundry projects.
 
 ## 4. Copy the project endpoint
 
@@ -87,7 +93,7 @@ python demo.py --reset   # --reset clears procedures.json for a clean demo
 | Symptom | Fix |
 |---------|-----|
 | `KeyError: 'FOUNDRY_PROJECT_ENDPOINT'` | `.env` is missing or not in `demo/`. Copy `.env.example` and fill it in. |
-| `401` / `PermissionDenied` | Assign the **Azure AI User** role (step 3). Role changes can take a few minutes. |
+| `401` / `PermissionDenied` | Assign the **Foundry User** role (step 3). Role changes can take a few minutes. |
 | `DeploymentNotFound` | `FOUNDRY_MODEL` must match the deployment name in step 2 exactly. |
 | `AzureCliCredential` error | Run `az login` again, and `az account set --subscription "Azure subscription 1"`. |
 

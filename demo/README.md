@@ -34,4 +34,4 @@ az login
 python demo.py --reset  # --reset clears procedures.json for a clean demo
 ```
 
-Your account needs the **Azure AI User** role on the Foundry project.
+Your account needs the **Foundry User** role (formerly Azure AI User) on the Foundry resource.
