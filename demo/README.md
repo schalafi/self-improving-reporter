@@ -22,6 +22,9 @@ Plan: [docs/first_demo_plan.md](../docs/first_demo_plan.md).
 
 ## Run
 
+First set up Azure with the [configuration guide](../docs/configuration_guide.md).
+
+
 ```bash
 cd demo
 python -m venv .venv && source .venv/bin/activate

@@ -1,0 +1,92 @@
+# Configuration Guide: Procedural Memory Demo
+
+How to set up Azure and your machine to run the [first demo](first_demo_plan.md) (`demo/demo.py`).
+
+## Values used for this demo
+
+| Setting | Value |
+|---------|-------|
+| Subscription | Azure subscription 1 |
+| Resource group | `rg-self-improving-reporter` (new, dedicated to this demo) |
+| Foundry resource name | `sir-foundry-demo` |
+| Region | East US |
+| Application Insights | `appi-sir-foundry-demo-2437` (new, created with the resource) |
+| Default project name | `rg-self-improving-reporter-proj` |
+| Model deployment | `gpt-4.1-mini` (Global Standard) |
+| Project endpoint | `https://sir-foundry-demo.services.ai.azure.com/api/projects/rg-self-improving-reporter-proj` (confirm on the project's Overview page) |
+
+The resource group, Foundry resource and project are separate from any existing Foundry project, so the demo can be deleted cleanly by deleting the resource group.
+
+---
+
+## 1. Create the Foundry resource and project
+
+1. In the Azure portal, open **Microsoft Foundry** and click **Create a Foundry resource**.
+2. **Basics** tab:
+   - **Subscription:** Azure subscription 1
+   - **Resource group:** *Create new* → `rg-self-improving-reporter`
+   - **Name:** `sir-foundry-demo` (must be globally unique)
+   - **Region:** East US
+   - **Application Insights:** keep the new one it proposes. It enables agent tracing, which is useful to show tool calls during the demo.
+   - **Default project name:** `rg-self-improving-reporter-proj`
+3. Leave the other tabs at their defaults. Click **Review + create**, then **Create**. It takes about 2 minutes.
+
+## 2. Deploy the model
+
+1. Open the resource and click **Go to Foundry portal**.
+2. In the project, open **Models + endpoints** → **Deploy model** → `gpt-4.1-mini`.
+3. Deployment type **Global Standard**, deployment name `gpt-4.1-mini`, then **Deploy**.
+
+## 3. Check access
+
+In the Azure portal, open the Foundry resource → **Access control (IAM)** and confirm your account has the **Azure AI User** role. Owner alone does not grant the data actions the agent needs. If it is missing: **Add role assignment** → *Azure AI User* → your account.
+
+## 4. Copy the project endpoint
+
+On the project's **Overview** page in the Foundry portal, copy the **project endpoint**. It has the form:
+
+```
+https://<resource-name>.services.ai.azure.com/api/projects/<project-name>
+```
+
+## 5. Set up your machine
+
+Prerequisites: Python 3.10+, [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), and optionally VS Code with the Foundry extension.
+
+```bash
+cd demo
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Edit `demo/.env`:
+
+```
+FOUNDRY_PROJECT_ENDPOINT=https://sir-foundry-demo.services.ai.azure.com/api/projects/rg-self-improving-reporter-proj
+FOUNDRY_MODEL=gpt-4.1-mini
+```
+
+Neither value is a secret. Authentication uses your Azure CLI sign-in, so no API keys are stored. `.env` is git-ignored anyway.
+
+## 6. Sign in and run
+
+```bash
+az login                 # choose Azure subscription 1
+python demo.py --reset   # --reset clears procedures.json for a clean demo
+```
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| `KeyError: 'FOUNDRY_PROJECT_ENDPOINT'` | `.env` is missing or not in `demo/`. Copy `.env.example` and fill it in. |
+| `401` / `PermissionDenied` | Assign the **Azure AI User** role (step 3). Role changes can take a few minutes. |
+| `DeploymentNotFound` | `FOUNDRY_MODEL` must match the deployment name in step 2 exactly. |
+| `AzureCliCredential` error | Run `az login` again, and `az account set --subscription "Azure subscription 1"`. |
+
+## Cleanup
+
+Delete the resource group `rg-self-improving-reporter` to remove everything created for the demo.
