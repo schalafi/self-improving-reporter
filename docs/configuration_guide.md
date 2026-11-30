@@ -39,7 +39,11 @@ The resource group, Foundry resource and project are separate from any existing 
 
 ## 3. Check access
 
-In the Azure portal, open the Foundry resource → **Access control (IAM)** and confirm your account has the **Azure AI User** role. Owner alone does not grant the data actions the agent needs. If it is missing: **Add role assignment** → *Azure AI User* → your account.
+Access control (IAM) is not a separate service, so searching "access control" in the portal only finds unrelated items such as *Billing access control*. It is a page inside each resource:
+
+1. In the portal's top search bar, search for `sir-foundry-demo` and open the Foundry resource (type *Foundry*).
+2. In its left menu, click **Access control (IAM)** → **Check access** → **View my access**, and confirm your account has the **Azure AI User** role. Owner alone does not grant the data actions the agent needs.
+3. If it is missing: **+ Add** → **Add role assignment** → search *Azure AI User* → **Next** → **+ Select members** → your account → **Review + assign**. It can take a few minutes to apply.
 
 ## 4. Copy the project endpoint
 
