@@ -65,10 +65,12 @@ Code Interpreter, live ADO / MCP, Cosmos DB, Teams / Logic Apps, the weekly time
 ```
 demo/
   demo.py              The demo script (week 1 -> feedback -> week 2)
-  agent.py             Agent creation, instructions and procedure recall
-  tools.py             get_work_items, propose_procedure
+  agent.py             Agent creation and base instructions
+  memory.py            Procedure store: load, save (versioned), recall
+  tools.py             list_projects, get_work_items, propose_procedure
   data/work_items.json Sample ADO data, 3 projects x 2 weeks
   procedures.json      Procedure store (starts empty)
   .env.example         Project endpoint and deployment name
+  README.md            How to run, and how the memory works
   requirements.txt
 ```
