@@ -17,15 +17,33 @@ Setup: [configuration guide](../docs/configuration_guide.md).
 
 ## How the memory works
 
+```mermaid
+flowchart LR
+    subgraph SAVE["Save: after the week1 run"]
+        direction TB
+        C["Conversation<br/>week1 report + PM feedback"] -->|1| X["gpt-4.1-mini<br/>extracts procedures"]
+        X -->|2| E1["text-embedding-3-small<br/>turns each procedure into a vector"]
+        E1 -->|3| S[("Foundry memory store<br/>rule text + vector<br/>kind = procedural")]
+    end
+    subgraph RECALL["Recall: before the week2 run"]
+        direction TB
+        R["New request<br/>Write the week2 report"] -->|4| E2["text-embedding-3-small<br/>turns the request into a vector"]
+        E2 -->|5| Q{{"Search the memory store<br/>for the closest procedures"}}
+        Q -->|6| A["Fresh agent<br/>procedures added to its context"]
+        A -->|7| W["week2 report<br/>follows the PM's rules"]
+    end
+    S -.-> Q
 ```
-week 1 run ──► PM feedback ──► FoundryMemoryProvider.after_run
-                                  │  sends the conversation to the Foundry memory store
-                                  ▼
-                     Foundry extracts memories (procedural, user profile)
-                                  │
-week 2 run ◄── FoundryMemoryProvider.before_run
-                  searches the store and adds the relevant memories to the agent's context
-```
+
+1. After the week1 run, `FoundryMemoryProvider` sends the conversation (the report and the PM's feedback) to the Foundry memory store, where the chat model (`gpt-4.1-mini`) extracts reusable procedures from it.
+2. The embedding model (`text-embedding-3-small`) turns each procedure into a vector.
+3. The memory store saves each procedure's text and vector as a `procedural` memory item, in the demo's scope.
+4. Before the week2 run, `FoundryMemoryProvider` takes the new request ("Write the weekly report for week week2") and the embedding model turns it into a vector.
+5. The memory store returns the procedures whose vectors are closest to the request.
+6. The provider adds those procedures to the context of a brand-new agent and session (no chat history from week1).
+7. The agent writes the week2 report following the PM's rules, without being told again.
+
+Steps 1 to 3 happen in Foundry in the background, which is why the demo waits for the memories to appear before week2.
 
 - **Store** (`memory.ensure_store`): a Foundry memory store created with `procedural_memory_enabled=True`. It needs a chat model (to extract memories) and an embedding model (to find them).
 - **Learn** (automatic): after every agent run, `FoundryMemoryProvider` sends the messages to the store. Foundry decides what is worth remembering and how to phrase it.
