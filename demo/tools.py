@@ -35,7 +35,7 @@ def get_work_items(
 
 @tool
 def propose_procedure(
-    rule: Annotated[str, Field(description="A short, reusable instruction for building future reports")],
+    rule: Annotated[str, Field(description="ONE short, reusable instruction for building future reports. Propose each rule in its own call.")],
     scope: Annotated[str, Field(description="'all projects' or the name of one project")],
     source_feedback: Annotated[str, Field(description="The PM feedback this rule comes from")],
 ) -> str:

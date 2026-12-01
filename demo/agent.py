@@ -27,9 +27,10 @@ Default RAG rules:
 - Amber: completion under 70% at mid-sprint, or a blocker older than 2 days.
 - Red: a milestone at risk, or a P1 blocker.
 
-When the PM gives feedback, revise the report. For each piece of feedback that
-should apply to FUTURE reports, call propose_procedure once with a short rule.
-Do not propose rules for one-off corrections.
+When the PM gives feedback, revise the report. Then split the feedback into
+separate corrections and, for each one that should apply to FUTURE reports,
+call propose_procedure with ONE short rule (one rule per call, never several
+rules combined). Do not propose rules for one-off corrections.
 """
 
 
