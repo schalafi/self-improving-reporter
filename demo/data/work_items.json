@@ -1,0 +1,67 @@
+{
+  "_note": "Sample Azure DevOps work items for the demo. Stands in for live ADO. Two reporting weeks, three projects.",
+  "weeks": {
+    "2026-W48": {
+      "Customer Portal": {
+        "sprint": {"name": "Sprint 14", "day": 5, "length_days": 10, "committed_points": 34, "completed_points": 20},
+        "work_items": [
+          {"id": 1201, "type": "User Story", "title": "Self-service password reset", "state": "Closed", "assigned_to": "Ana Ruiz", "story_points": 8, "tags": [], "target_date": "2026-11-27", "closed_this_week": true},
+          {"id": 1202, "type": "User Story", "title": "Invoice download as PDF", "state": "Closed", "assigned_to": "Luis Ortega", "story_points": 5, "tags": [], "target_date": "2026-11-26", "closed_this_week": true},
+          {"id": 1203, "type": "User Story", "title": "Order history filters", "state": "Closed", "assigned_to": "Ana Ruiz", "story_points": 7, "tags": [], "target_date": "2026-11-28", "closed_this_week": true},
+          {"id": 1204, "type": "User Story", "title": "Notification preferences page", "state": "Active", "assigned_to": "Marta Gil", "story_points": 8, "tags": [], "target_date": "2026-12-04"},
+          {"id": 1205, "type": "Bug", "title": "Session expires during checkout", "state": "Active", "assigned_to": "Luis Ortega", "story_points": 3, "tags": [], "target_date": "2026-12-02"},
+          {"id": 1206, "type": "User Story", "title": "Accessibility fixes (WCAG AA)", "state": "New", "assigned_to": "Marta Gil", "story_points": 3, "tags": [], "target_date": "2026-12-04"}
+        ]
+      },
+      "Data Platform Migration": {
+        "sprint": {"name": "Sprint 9", "day": 5, "length_days": 10, "committed_points": 40, "completed_points": 22},
+        "work_items": [
+          {"id": 2301, "type": "Feature", "title": "Migrate sales tables to lakehouse", "state": "Active", "assigned_to": "Pedro Sanz", "story_points": 13, "tags": [], "target_date": "2026-12-05"},
+          {"id": 2302, "type": "User Story", "title": "Validate row counts after migration", "state": "Closed", "assigned_to": "Elena Paz", "story_points": 5, "tags": [], "target_date": "2026-11-25", "closed_this_week": true},
+          {"id": 2303, "type": "User Story", "title": "Grant BI team read access", "state": "Active", "assigned_to": "Pedro Sanz", "story_points": 3, "tags": ["Waiting on Client"], "target_date": "2026-11-27", "days_waiting": 4},
+          {"id": 2304, "type": "Task", "title": "Decommission legacy ETL job", "state": "Active", "assigned_to": "Elena Paz", "story_points": 5, "tags": ["Blocked"], "target_date": "2026-11-28", "days_blocked": 3},
+          {"id": 2305, "type": "User Story", "title": "Data quality dashboard", "state": "Closed", "assigned_to": "Jorge Vela", "story_points": 8, "tags": [], "target_date": "2026-11-27", "closed_this_week": true}
+        ]
+      },
+      "Mobile App v2": {
+        "sprint": {"name": "Sprint 6", "day": 5, "length_days": 10, "committed_points": 30, "completed_points": 9},
+        "work_items": [
+          {"id": 3101, "type": "Epic", "title": "Release v2.0 to app stores", "state": "Active", "assigned_to": "Sofia Leon", "story_points": 0, "tags": ["Milestone"], "target_date": "2026-12-11"},
+          {"id": 3102, "type": "Bug", "title": "Payments SDK crashes on Android 15", "state": "Active", "assigned_to": "Diego Mora", "story_points": 5, "tags": ["Blocked", "P1"], "target_date": "2026-11-26", "days_blocked": 5, "blocked_reason": "Waiting on vendor fix"},
+          {"id": 3103, "type": "User Story", "title": "Biometric login", "state": "Closed", "assigned_to": "Sofia Leon", "story_points": 5, "tags": [], "target_date": "2026-11-25", "closed_this_week": true},
+          {"id": 3104, "type": "User Story", "title": "Offline mode for orders", "state": "Active", "assigned_to": "Raul Diaz", "story_points": 8, "tags": [], "target_date": "2026-12-03"},
+          {"id": 3105, "type": "User Story", "title": "App store screenshots and copy", "state": "New", "assigned_to": "Sofia Leon", "story_points": 3, "tags": ["Waiting on Client"], "target_date": "2026-12-04", "days_waiting": 2}
+        ]
+      }
+    },
+    "2026-W49": {
+      "Customer Portal": {
+        "sprint": {"name": "Sprint 14", "day": 10, "length_days": 10, "committed_points": 34, "completed_points": 31},
+        "work_items": [
+          {"id": 1204, "type": "User Story", "title": "Notification preferences page", "state": "Closed", "assigned_to": "Marta Gil", "story_points": 8, "tags": [], "target_date": "2026-12-04", "closed_this_week": true},
+          {"id": 1205, "type": "Bug", "title": "Session expires during checkout", "state": "Closed", "assigned_to": "Luis Ortega", "story_points": 3, "tags": [], "target_date": "2026-12-02", "closed_this_week": true},
+          {"id": 1206, "type": "User Story", "title": "Accessibility fixes (WCAG AA)", "state": "Active", "assigned_to": "Marta Gil", "story_points": 3, "tags": [], "target_date": "2026-12-04"},
+          {"id": 1207, "type": "User Story", "title": "Saved payment methods", "state": "New", "assigned_to": "Ana Ruiz", "story_points": 5, "tags": [], "target_date": "2026-12-18"}
+        ]
+      },
+      "Data Platform Migration": {
+        "sprint": {"name": "Sprint 9", "day": 10, "length_days": 10, "committed_points": 40, "completed_points": 27},
+        "work_items": [
+          {"id": 2301, "type": "Feature", "title": "Migrate sales tables to lakehouse", "state": "Active", "assigned_to": "Pedro Sanz", "story_points": 13, "tags": [], "target_date": "2026-12-05"},
+          {"id": 2303, "type": "User Story", "title": "Grant BI team read access", "state": "Active", "assigned_to": "Pedro Sanz", "story_points": 3, "tags": ["Waiting on Client"], "target_date": "2026-11-27", "days_waiting": 11},
+          {"id": 2304, "type": "Task", "title": "Decommission legacy ETL job", "state": "Closed", "assigned_to": "Elena Paz", "story_points": 5, "tags": [], "target_date": "2026-11-28", "closed_this_week": true},
+          {"id": 2306, "type": "User Story", "title": "Migrate inventory tables", "state": "New", "assigned_to": "Jorge Vela", "story_points": 8, "tags": [], "target_date": "2026-12-12"}
+        ]
+      },
+      "Mobile App v2": {
+        "sprint": {"name": "Sprint 6", "day": 10, "length_days": 10, "committed_points": 30, "completed_points": 17},
+        "work_items": [
+          {"id": 3101, "type": "Epic", "title": "Release v2.0 to app stores", "state": "Active", "assigned_to": "Sofia Leon", "story_points": 0, "tags": ["Milestone"], "target_date": "2026-12-11"},
+          {"id": 3102, "type": "Bug", "title": "Payments SDK crashes on Android 15", "state": "Active", "assigned_to": "Diego Mora", "story_points": 5, "tags": ["Blocked", "P1"], "target_date": "2026-11-26", "days_blocked": 12, "blocked_reason": "Vendor fix promised for Dec 9"},
+          {"id": 3104, "type": "User Story", "title": "Offline mode for orders", "state": "Closed", "assigned_to": "Raul Diaz", "story_points": 8, "tags": [], "target_date": "2026-12-03", "closed_this_week": true},
+          {"id": 3105, "type": "User Story", "title": "App store screenshots and copy", "state": "Active", "assigned_to": "Sofia Leon", "story_points": 3, "tags": ["Waiting on Client"], "target_date": "2026-12-04", "days_waiting": 9}
+        ]
+      }
+    }
+  }
+}
