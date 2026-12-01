@@ -1,37 +1,62 @@
-# Procedural memory demo
+# Procedural memory demo (Microsoft Foundry Memory)
 
-The PM's feedback becomes a stored rule, and next week's report follows that rule without being asked.
-Plan: [docs/first_demo_plan.md](../docs/first_demo_plan.md).
+The PM's feedback is learned by **Microsoft Foundry Memory** as a procedure, and next week's report follows it without being asked.
+We don't build the memory ourselves: Foundry stores, extracts and recalls it. See [Memory in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory) and the [Build 2026 announcement](https://devblogs.microsoft.com/foundry/memory-build2026/).
+
+Setup: [configuration guide](../docs/configuration_guide.md).
 
 ## Files
 
 | File | What it shows |
 |------|---------------|
-| `demo.py` | The demo: week 1 report, PM feedback, confirm rules, week 2 report |
-| `agent.py` | The Reporter agent (Agent Framework + Foundry) and its base instructions |
-| `memory.py` | **Procedural memory**: load, save (versioned) and recall rules |
-| `tools.py` | Custom tools: `list_projects`, `get_work_items`, `propose_procedure` |
+| `demo.py` | The demo: week 1 report, PM feedback, what Foundry learned, week 2 report |
+| `agent.py` | The Reporter agent (Agent Framework + Foundry) with `FoundryMemoryProvider` attached |
+| `memory.py` | Creates the Foundry memory store (procedural memory on) and lists / deletes memories for the demo |
+| `tools.py` | Custom tools: `list_projects`, `get_work_items` |
 | `data/work_items.json` | Sample ADO data: 3 projects, 2 weeks |
-| `procedures.json` | The procedure store (starts empty) |
 
 ## How the memory works
 
-1. **Learn:** during the feedback turn the agent calls `propose_procedure` for feedback that should apply to future reports.
-2. **Confirm:** the PM accepts or rejects each proposed rule. Only accepted rules are saved to `procedures.json`, with a version, a scope and the feedback they came from.
-3. **Recall:** `memory.recall()` adds the active rules to the agent's instructions when the agent is created, so week 2 follows them with a fresh agent and no chat history.
+```
+week 1 run ──► PM feedback ──► FoundryMemoryProvider.after_run
+                                  │  sends the conversation to the Foundry memory store
+                                  ▼
+                     Foundry extracts memories (procedural, user profile)
+                                  │
+week 2 run ◄── FoundryMemoryProvider.before_run
+                  searches the store and adds the relevant memories to the agent's context
+```
+
+- **Store** (`memory.ensure_store`): a Foundry memory store created with `procedural_memory_enabled=True`. It needs a chat model (to extract memories) and an embedding model (to find them).
+- **Learn** (automatic): after every agent run, `FoundryMemoryProvider` sends the messages to the store. Foundry decides what is worth remembering and how to phrase it.
+- **Recall** (automatic): before every agent run, `FoundryMemoryProvider` searches the store and injects the relevant memories. Week 2 uses a brand-new agent and session, so memory is the only link to week 1.
+- **Review** (`memory.list_memories`, `memory.forget`): the demo prints what Foundry learned and lets the PM delete anything that shouldn't be kept.
+
+## What you see when you run it
+
+`python demo.py --reset` goes through these steps:
+
+| # | Screen | What happens |
+|---|--------|--------------|
+| 0 | (nothing shown) | Creates the memory store if needed. `--reset` deletes the demo's scope, so nothing is remembered. |
+| 1 | **FOUNDRY MEMORY before week 1** | Lists the store: empty on a clean run. |
+| 2 | **WEEK 1: draft report** | A new agent reads week1 with its tools and uses the default template. Saved to `output/week1.md`. |
+| 3 | **PM FEEDBACK** | You type the PM's corrections (Enter uses the sample). Same session, so the agent revises the same report. |
+| 4 | **WEEK 1: revised report** | The report with the feedback applied. After this run Foundry starts extracting memories. |
+| 5 | **FOUNDRY MEMORY: what was learned** | Waits (up to 2 minutes) for extraction, then lists the memories by kind. Look for `[procedural]`. |
+| 6 | *Keep this memory?* | Answer n to delete a memory from Foundry. |
+| 7 | *Press Enter to run week 2* | Pause to talk through what was learned. |
+| 8 | **WEEK 2: draft report** | A brand-new agent and session writes the week2 report. Foundry Memory recalls the procedures and the report follows them. Saved to `output/week2.md`. |
+
+Compare `output/week1.md` and `output/week2.md`. Running again **without** `--reset` starts week 1 with what was learned. You can also see the memories in the Foundry portal.
 
 ## Run
-
-First set up Azure with the [configuration guide](../docs/configuration_guide.md).
-
 
 ```bash
 cd demo
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env    # fill in the project endpoint and model deployment
+cp .env.example .env    # fill in the endpoint and model deployments
 az login
-python demo.py --reset  # --reset clears procedures.json for a clean demo
+python demo.py --reset
 ```
-
-Your account needs the **Foundry User** role (formerly Azure AI User) on the Foundry resource.

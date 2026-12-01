@@ -1,5 +1,7 @@
 # Configuration Guide: Procedural Memory Demo
 
+> **Foundry Memory is in public preview and only available in some regions.** East US is **not** one of them, so the resource must be in a supported region such as **East US 2**. Supported regions (per [Memory in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory)): Australia East, Brazil South, Canada East, East US 2, France Central, Italy North, Japan East, Korea Central, North Central US, Norway East, South Africa North, South India, Sweden Central, Switzerland North, UAE North, UK South, West US, West US 2, West US 3.
+
 How to set up Azure and your machine to run the [first demo](first_demo_plan.md) (`demo/demo.py`).
 
 ## Values used for this demo
@@ -9,10 +11,12 @@ How to set up Azure and your machine to run the [first demo](first_demo_plan.md)
 | Subscription | Azure subscription 1 |
 | Resource group | `rg-self-improving-reporter` (new, dedicated to this demo) |
 | Foundry resource name | `sir-foundry-demo` |
-| Region | East US |
+| Region | East US 2 (Foundry Memory is not available in East US) |
 | Application Insights | `appi-sir-foundry-demo-2437` (new, created with the resource) |
 | Default project name | `rg-self-improving-reporter-proj` |
-| Model deployment | `gpt-4.1-mini` (Global Standard) |
+| Chat model deployment | `gpt-4.1-mini` (Global Standard) |
+| Embedding model deployment | `text-embedding-3-small` (needed by Foundry Memory) |
+| Memory store | `reporter-memory`, scope `pm-weekly-report` (created by `demo.py`) |
 | Project endpoint | `https://sir-foundry-demo.services.ai.azure.com/api/projects/rg-self-improving-reporter-proj` (confirm on the project's Overview page) |
 
 The resource group, Foundry resource and project are separate from any existing Foundry project, so the demo can be deleted cleanly by deleting the resource group.
@@ -26,7 +30,7 @@ The resource group, Foundry resource and project are separate from any existing 
    - **Subscription:** Azure subscription 1
    - **Resource group:** *Create new* → `rg-self-improving-reporter`
    - **Name:** `sir-foundry-demo` (must be globally unique)
-   - **Region:** East US
+   - **Region:** East US 2 (or another region that supports Foundry Memory, see the note at the top)
    - **Application Insights:** keep the new one it proposes. It enables agent tracing, which is useful to show tool calls during the demo.
    - **Default project name:** `rg-self-improving-reporter-proj`
 3. Leave the other tabs at their defaults. Click **Review + create**, then **Create**. It takes about 2 minutes.
@@ -36,6 +40,9 @@ The resource group, Foundry resource and project are separate from any existing 
 1. Open the resource and click **Go to Foundry portal**.
 2. In the project, open **Models + endpoints** → **Deploy model** → `gpt-4.1-mini`.
 3. Deployment type **Global Standard**, deployment name `gpt-4.1-mini`, then **Deploy**.
+4. Repeat for the embedding model: **Deploy model** → `text-embedding-3-small`, deployment name `text-embedding-3-small`. Foundry Memory uses it to find relevant memories.
+
+The memory store itself is created by `demo.py` on the first run (procedural memory turned on), so there is nothing else to set up in the portal.
 
 ## 3. Check access
 
@@ -103,11 +110,15 @@ Then fill in `demo/.env` as described in [5c](#5c-the-env-file).
 
 ## 5c. The .env file
 
-All configuration lives in one file, `demo/.env`, so the project moves to any computer (or a codespace) the same way: clone the repo, copy `.env.example` to `.env`, fill in two values.
+All configuration lives in one file, `demo/.env`, so the project moves to any computer (or a codespace) the same way: clone the repo, copy `.env.example` to `.env`, fill in the values.
 
 ```
-FOUNDRY_PROJECT_ENDPOINT=https://sir-foundry-demo.services.ai.azure.com/api/projects/rg-self-improving-reporter-proj
+FOUNDRY_PROJECT_ENDPOINT=https://<resource-name>.services.ai.azure.com/api/projects/<project-name>
 FOUNDRY_MODEL=gpt-4.1-mini
+FOUNDRY_EMBEDDING_MODEL=text-embedding-3-small
+# Optional
+MEMORY_STORE_NAME=reporter-memory
+MEMORY_SCOPE=pm-weekly-report
 ```
 
 - `demo.py` always reads `demo/.env`, whatever folder you run it from.
@@ -129,7 +140,9 @@ python demo.py --reset   # --reset clears procedures.json for a clean demo
 |---------|-----|
 | `KeyError: 'FOUNDRY_PROJECT_ENDPOINT'` | `.env` is missing or not in `demo/`. Copy `.env.example` and fill it in. |
 | `401` / `PermissionDenied` | Assign the **Foundry User** role (step 3). Role changes can take a few minutes. |
-| `DeploymentNotFound` | `FOUNDRY_MODEL` must match the deployment name in step 2 exactly. |
+| `DeploymentNotFound` | `FOUNDRY_MODEL` and `FOUNDRY_EMBEDDING_MODEL` must match the deployment names in step 2 exactly. |
+| Memory store errors (404 on `memory_stores`, feature not available) | The resource is in a region without Foundry Memory. Create it in East US 2 or another supported region. |
+| "FOUNDRY MEMORY: what was learned" stays empty | Extraction runs in the background and can take a minute. Re-run without `--reset` to check, or look at the store in the Foundry portal. |
 | `AzureCliCredential` error | Run `az login` again, and `az account set --subscription "Azure subscription 1"`. |
 
 ## Cleanup
