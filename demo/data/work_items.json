@@ -1,7 +1,7 @@
 {
   "_note": "Sample Azure DevOps work items for the demo. Stands in for live ADO. Two reporting weeks, three projects.",
   "weeks": {
-    "2026-W48": {
+    "week1": {
       "Customer Portal": {
         "sprint": {"name": "Sprint 14", "day": 5, "length_days": 10, "committed_points": 34, "completed_points": 20},
         "work_items": [
@@ -34,7 +34,7 @@
         ]
       }
     },
-    "2026-W49": {
+    "week2": {
       "Customer Portal": {
         "sprint": {"name": "Sprint 14", "day": 10, "length_days": 10, "committed_points": 34, "completed_points": 31},
         "work_items": [

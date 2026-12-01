@@ -40,15 +40,15 @@ week 2 run ◄── FoundryMemoryProvider.before_run
 |---|--------|--------------|
 | 0 | (nothing shown) | Creates the memory store if needed. `--reset` deletes the demo's scope, so nothing is remembered. |
 | 1 | **FOUNDRY MEMORY before week 1** | Lists the store: empty on a clean run. |
-| 2 | **WEEK 1: draft report** | A new agent reads 2026-W48 with its tools and uses the default template. Saved to `output/2026-W48.md`. |
+| 2 | **WEEK 1: draft report** | A new agent reads week1 with its tools and uses the default template. Saved to `output/week1.md`. |
 | 3 | **PM FEEDBACK** | You type the PM's corrections (Enter uses the sample). Same session, so the agent revises the same report. |
 | 4 | **WEEK 1: revised report** | The report with the feedback applied. After this run Foundry starts extracting memories. |
 | 5 | **FOUNDRY MEMORY: what was learned** | Waits (up to 2 minutes) for extraction, then lists the memories by kind. Look for `[procedural]`. |
 | 6 | *Keep this memory?* | Answer n to delete a memory from Foundry. |
 | 7 | *Press Enter to run week 2* | Pause to talk through what was learned. |
-| 8 | **WEEK 2: draft report** | A brand-new agent and session writes 2026-W49. Foundry Memory recalls the procedures and the report follows them. Saved to `output/2026-W49.md`. |
+| 8 | **WEEK 2: draft report** | A brand-new agent and session writes the week2 report. Foundry Memory recalls the procedures and the report follows them. Saved to `output/week2.md`. |
 
-Compare `output/2026-W48.md` and `output/2026-W49.md`. Running again **without** `--reset` starts week 1 with what was learned. You can also see the memories in the Foundry portal.
+Compare `output/week1.md` and `output/week2.md`. Running again **without** `--reset` starts week 1 with what was learned. You can also see the memories in the Foundry portal.
 
 ## Run
 

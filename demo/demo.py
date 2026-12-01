@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 import memory
 from agent import create_reporter
 
-WEEK_1, WEEK_2 = "2026-W48", "2026-W49"
+WEEK_1, WEEK_2 = "week1", "week2"
 OUTPUT = Path(__file__).parent / "output"
 DEFAULT_FEEDBACK = (
     "From now on, every week: put risks and blockers before progress. "
