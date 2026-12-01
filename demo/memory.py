@@ -1,60 +1,81 @@
-"""Procedural memory: a small, versioned store of HOW the report should be built.
+"""Procedural memory with Microsoft Foundry Memory (preview).
 
-The agent never stores numbers here (it re-reads the data every week).
-It stores rules learned from the PM's feedback, after the PM confirms them.
+We do not store or inject rules ourselves. Foundry does it:
+- STORE:  after each run, the conversation is sent to a Foundry memory store,
+          which extracts reusable procedures (plus user profile and chat summaries).
+- RECALL: before each run, FoundryMemoryProvider searches the store and adds
+          the relevant memories to the agent's context.
+
+This file only creates the memory store and lets us look inside it for the demo.
 """
 
-import json
-from datetime import date
-from pathlib import Path
+import asyncio
+import os
 
-STORE = Path(__file__).parent / "procedures.json"
-
-
-def load_procedures(active_only: bool = True) -> list[dict]:
-    """Read the procedure store."""
-    if not STORE.exists():
-        return []
-    procedures = json.loads(STORE.read_text(encoding="utf-8"))
-    return [p for p in procedures if p["active"]] if active_only else procedures
+from azure.ai.projects.aio import AIProjectClient
+from azure.ai.projects.models import MemoryStoreDefaultDefinition, MemoryStoreDefaultOptions
+from azure.core.exceptions import ResourceNotFoundError
+from azure.identity.aio import AzureCliCredential
 
 
-def save_procedure(rule: str, scope: str, source_feedback: str) -> dict:
-    """Store a confirmed rule. A rule with the same text gets a new version."""
-    procedures = load_procedures(active_only=False)
-    same_rule = [p for p in procedures if p["rule"].lower() == rule.lower() and p["scope"] == scope]
-    for old in same_rule:
-        old["active"] = False
-    procedure = {
-        "id": len(procedures) + 1,
-        "rule": rule,
-        "scope": scope,
-        "version": len(same_rule) + 1,
-        "active": True,
-        "source_feedback": source_feedback,
-        "learned_on": date.today().isoformat(),
-    }
-    procedures.append(procedure)
-    STORE.write_text(json.dumps(procedures, indent=2), encoding="utf-8")
-    return procedure
+def store_name() -> str:
+    return os.getenv("MEMORY_STORE_NAME", "reporter-memory")
 
 
-def recall(procedures: list[dict]) -> str:
-    """Turn the stored rules into instructions for the next run.
+def scope() -> str:
+    """All memories of this demo live in one scope: the PM's weekly report."""
+    return os.getenv("MEMORY_SCOPE", "pm-weekly-report")
 
-    This is the whole trick: the rules are put back into the agent's
-    instructions before every run, so the agent follows them without
-    the PM having to repeat them.
-    """
-    if not procedures:
-        return "No learned procedures yet. Use the default report template."
-    lines = [f"- [{p['scope']}] {p['rule']} (v{p['version']})" for p in procedures]
-    return (
-        "LEARNED PROCEDURES (confirmed by the PM in earlier weeks). "
-        "They override the default template when they conflict:\n" + "\n".join(lines)
+
+def project_client() -> AIProjectClient:
+    return AIProjectClient(endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], credential=AzureCliCredential())
+
+
+async def ensure_store(client: AIProjectClient) -> None:
+    """Create the memory store once, with procedural memory turned on."""
+    try:
+        await client.beta.memory_stores.get(store_name())
+        return
+    except ResourceNotFoundError:
+        pass
+    definition = MemoryStoreDefaultDefinition(
+        chat_model=os.environ["FOUNDRY_MODEL"],                 # extracts memories
+        embedding_model=os.environ["FOUNDRY_EMBEDDING_MODEL"],  # finds relevant ones
+        options=MemoryStoreDefaultOptions(
+            procedural_memory_enabled=True,  # <- the feature this demo is about
+            user_profile_enabled=True,
+            chat_summary_enabled=False,      # keep the demo focused
+        ),
+    )
+    await client.beta.memory_stores.create(
+        name=store_name(),
+        definition=definition,
+        description="Self-Improving Reporter: how the PM wants the weekly report built",
     )
 
 
-def reset() -> None:
-    """Forget everything (used to restart the demo)."""
-    STORE.write_text("[]", encoding="utf-8")
+async def list_memories(client: AIProjectClient) -> list:
+    """Everything Foundry has learned in our scope."""
+    return [m async for m in client.beta.memory_stores.list_memories(store_name(), scope=scope())]
+
+
+async def wait_for_memories(client: AIProjectClient, timeout_s: int = 120) -> list:
+    """Memory extraction runs in the background in Foundry. Wait until it shows up."""
+    for _ in range(timeout_s // 5):
+        memories = await list_memories(client)
+        if any(m.kind == "procedural" for m in memories):
+            return memories
+        await asyncio.sleep(5)
+    return await list_memories(client)
+
+
+async def forget(client: AIProjectClient, memory_id: str) -> None:
+    await client.beta.memory_stores.delete_memory(store_name(), memory_id=memory_id)
+
+
+async def reset(client: AIProjectClient) -> None:
+    """Forget everything in our scope (used to restart the demo)."""
+    try:
+        await client.beta.memory_stores.delete_scope(store_name(), scope=scope())
+    except ResourceNotFoundError:
+        pass

@@ -3,13 +3,14 @@
 import os
 
 from agent_framework import Agent
-from agent_framework.foundry import FoundryChatClient
+from agent_framework.foundry import FoundryChatClient, FoundryMemoryProvider
+from azure.ai.projects.aio import AIProjectClient
 from azure.identity import AzureCliCredential
 
-from memory import load_procedures, recall
-from tools import get_work_items, list_projects, propose_procedure
+import memory
+from tools import get_work_items, list_projects
 
-BASE_INSTRUCTIONS = """
+INSTRUCTIONS = """
 You are the Reporter, an assistant that writes the weekly management report
 of tasks and progress per project from Azure DevOps work items.
 The readers are leadership above project management. Keep it to one page.
@@ -27,27 +28,29 @@ Default RAG rules:
 - Amber: completion under 70% at mid-sprint, or a blocker older than 2 days.
 - Red: a milestone at risk, or a P1 blocker.
 
-When the PM gives feedback, revise the report. Then split the feedback into
-separate corrections and, for each one that should apply to FUTURE reports,
-call propose_procedure with ONE short rule (one rule per call, never several
-rules combined). Do not propose rules for one-off corrections.
+If memories about how the PM wants the report are provided, follow them:
+they override the default template.
+When the PM gives feedback, revise the report accordingly.
 """
 
 
-def build_instructions() -> str:
-    """Base instructions + the procedures recalled from memory."""
-    return BASE_INSTRUCTIONS + "\n" + recall(load_procedures())
-
-
-def create_reporter() -> Agent:
-    client = FoundryChatClient(
+def create_reporter(project_client: AIProjectClient) -> Agent:
+    chat_client = FoundryChatClient(
         project_endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"],
         model=os.environ["FOUNDRY_MODEL"],
         credential=AzureCliCredential(),
     )
+    # Microsoft Foundry Memory: recalls before each run, learns after each run.
+    foundry_memory = FoundryMemoryProvider(
+        project_client=project_client,
+        memory_store_name=memory.store_name(),
+        scope=memory.scope(),
+        update_delay=0,  # learn right away (default waits 5 minutes)
+    )
     return Agent(
-        client=client,
+        client=chat_client,
         name="Reporter",
-        instructions=build_instructions(),
-        tools=[list_projects, get_work_items, propose_procedure],
+        instructions=INSTRUCTIONS,
+        tools=[list_projects, get_work_items],
+        context_providers=[foundry_memory],
     )

@@ -1,6 +1,8 @@
 # First Demo Plan: Procedural Memory
 
 > Scope approved by Alan on 2026-11-30. First build step of the Self-Improving Reporter PoC.
+>
+> **Update 2026-12-01:** the demo now uses **Microsoft Foundry Memory** (procedural memory, preview) instead of our own `procedures.json` store, so the demo shows Microsoft's implementation. Items 3 to 6 below are replaced by: a Foundry memory store with procedural memory on, `FoundryMemoryProvider` from Agent Framework (automatic learn and recall), and a review step that lists and optionally deletes what Foundry learned. See `demo/README.md`.
 > See also: [Implementation Plan](Implementation_Plan.md) · [Concept](Self_Improving_Reporter_PoC.md)
 
 ## Goal
