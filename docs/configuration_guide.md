@@ -67,14 +67,14 @@ The repository has a dev container (`.devcontainer/devcontainer.json`):
 |------|-------|
 | Base image | `mcr.microsoft.com/devcontainers/python:1-3.12-bookworm` (Debian, Python 3.12) |
 | Features | Azure CLI |
-| Installed on create | `pip install -r demo/requirements.txt` (Agent Framework for Foundry, azure-identity, python-dotenv) |
+| Run on create | `pip install -r demo/requirements.txt` (Agent Framework for Foundry, azure-identity, python-dotenv), then copy `demo/.env.example` to `demo/.env` |
 | VS Code extensions | Python. Optional: install **Foundry Toolkit for VS Code** (published by Microsoft; it replaces the former AI Toolkit and Microsoft Foundry extensions) from the Extensions view to browse the project. The demo doesn't need it. |
 | Machine type | 2-core is enough (the model runs in Foundry, not in the codespace) |
 
 Steps:
 
-1. **Add the two values as Codespaces secrets** (one time): GitHub → your profile **Settings** → **Codespaces** → **Secrets** → **New secret**. Create `FOUNDRY_PROJECT_ENDPOINT` and `FOUNDRY_MODEL`, and give each access to `schalafi/self-improving-reporter`. They become environment variables in the codespace, so no `.env` file is needed. (If you skip this, the codespace creation page asks for them, or you can create `demo/.env` inside the codespace.)
-2. **Create the codespace:** on the repository page → **Code** → **Codespaces** → **Create codespace** on the demo branch (or `main` once merged). The first build takes a few minutes.
+1. **Create the codespace:** on the repository page → **Code** → **Codespaces** → **Create codespace** on the demo branch (or `main` once merged). The first build takes a few minutes.
+2. **Fill in `demo/.env`.** The codespace creates it from `.env.example`; open it and set the two values from [step 5c](#5c-the-env-file).
 3. **Sign in to Azure** in the codespace terminal. A browser login can't redirect into a codespace, so use the device code:
    ```bash
    az login --use-device-code
@@ -99,14 +99,20 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Edit `demo/.env`:
+Then fill in `demo/.env` as described in [5c](#5c-the-env-file).
+
+## 5c. The .env file
+
+All configuration lives in one file, `demo/.env`, so the project moves to any computer (or a codespace) the same way: clone the repo, copy `.env.example` to `.env`, fill in two values.
 
 ```
 FOUNDRY_PROJECT_ENDPOINT=https://sir-foundry-demo.services.ai.azure.com/api/projects/rg-self-improving-reporter-proj
 FOUNDRY_MODEL=gpt-4.1-mini
 ```
 
-Neither value is a secret. Authentication uses your Azure CLI sign-in, so no API keys are stored. `.env` is git-ignored anyway.
+- `demo.py` always reads `demo/.env`, whatever folder you run it from.
+- Neither value is a secret: authentication uses your Azure CLI sign-in, so no API keys are stored.
+- `.env` is git-ignored, so it is never committed. On a new computer, create it again from `.env.example` (or copy your existing one).
 
 ## 6. Sign in and run (own machine)
 

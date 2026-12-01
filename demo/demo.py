@@ -6,6 +6,7 @@ Run:  python demo.py          (add --reset to forget learned procedures first)
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -46,7 +47,10 @@ async def write_report(week: str, label: str) -> tuple:
 
 
 async def main() -> None:
-    load_dotenv()
+    load_dotenv(Path(__file__).parent / ".env")  # demo/.env, wherever you run from
+    missing = [k for k in ("FOUNDRY_PROJECT_ENDPOINT", "FOUNDRY_MODEL") if not os.getenv(k)]
+    if missing:
+        sys.exit(f"Missing {', '.join(missing)}. Copy demo/.env.example to demo/.env and fill it in.")
     if "--reset" in sys.argv:
         memory.reset()
 

@@ -4,15 +4,7 @@
   "features": {
     "ghcr.io/devcontainers/features/azure-cli:1": {}
   },
-  "postCreateCommand": "pip install --user -r demo/requirements.txt",
-  "secrets": {
-    "FOUNDRY_PROJECT_ENDPOINT": {
-      "description": "Foundry project endpoint, from the project's Overview page"
-    },
-    "FOUNDRY_MODEL": {
-      "description": "Model deployment name, for example gpt-4.1-mini"
-    }
-  },
+  "postCreateCommand": "pip install --user -r demo/requirements.txt && cp -n demo/.env.example demo/.env",
   "customizations": {
     "vscode": {
       "extensions": [
