@@ -23,6 +23,11 @@ WEEK_1, WEEK_2 = "week1", "week2"
 OUTPUT = Path(__file__).parent / "output"
 FEEDBACK_SAMPLES = Path(__file__).parent / "data" / "feedback_samples.json"
 PDF_CSS = "table, th, td { border: 1px solid #999; border-collapse: collapse; padding: 4px; }"
+REVISE = (
+    "PM feedback on this report: {feedback}\n\n"
+    "Apply it now. Reply with the complete revised report only, from the title to the end: "
+    "no comments, no questions."
+)
 REQUIRED = ("FOUNDRY_PROJECT_ENDPOINT", "FOUNDRY_MODEL", "FOUNDRY_EMBEDDING_MODEL")
 
 
@@ -32,22 +37,29 @@ def banner(title: str) -> None:
 
 def show(memories: list) -> None:
     if not memories:
-        print("(empty)")
-    for m in memories:
-        print(f"- [{m.kind}] {m.content}")
+        print("(nothing recalled)")
+    for i, m in enumerate(memories, 1):
+        print(f"  {i}. [{m.kind}] {m.content}")
 
 
-def ask_for_feedback(first: bool) -> tuple[str, str] | None:
-    """Pick a sample from data/feedback_samples.json, type your own, or press Enter to finish."""
+def ask(prompt: str) -> str:
+    """input(), after dropping anything typed while we were waiting, so no prompt answers itself."""
+    try:
+        import termios
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)
+    except Exception:
+        pass  # not a terminal (or not Linux/macOS): nothing to drop
+    return input(prompt).strip()
+
+
+def ask_for_feedback() -> tuple[str, str] | None:
+    """Pick a sample from data/feedback_samples.json, type your own, or press Enter for no (more) feedback."""
     samples = json.loads(FEEDBACK_SAMPLES.read_text(encoding="utf-8"))["samples"]
     for i, sample in enumerate(samples, 1):
         print(f"  {i}. {sample['title']}")
-    hint = "Enter = 1" if first else "Enter = done"
-    answer = input(f"Type a sample number or your own feedback ({hint}):\n> ").strip()
+    answer = ask("Type a sample number or your own feedback (Enter = no feedback, nothing is saved):\n> ")
     if not answer:
-        if not first:
-            return None
-        answer = "1"
+        return None
     if not (answer.isdigit() and 1 <= int(answer) <= len(samples)):
         return "PM's own feedback", answer
     sample = samples[int(answer) - 1]
@@ -93,8 +105,9 @@ async def main() -> None:
         if args.reset:
             await memory.reset(project_client)
 
-        banner(f"FOUNDRY MEMORY before week 1 (store '{memory.store_name()}', scope '{memory.scope()}')")
-        show(await memory.list_memories(project_client))
+        recalled = await memory.recall(project_client, WEEK_1)
+        print(f"Foundry Memory recalls {len(recalled)} memories for the week 1 report "
+              f"(store '{memory.store_name()}', scope '{memory.scope()}').")
 
         # Week 1: the agent uses the default template plus anything already learned.
         agent, session = await write_report(project_client, WEEK_1, "WEEK 1")
@@ -104,27 +117,34 @@ async def main() -> None:
         # FoundryMemoryProvider sends the conversation to Foundry, which extracts procedures.
         banner("PM FEEDBACK")
         version = 0
-        while feedback := ask_for_feedback(first=version == 0):
+        while feedback := ask_for_feedback():
             title, text = feedback
             version += 1
             print(f"\nRevising the report (v{version})...")
-            revised = await agent.run(f"PM feedback on this report: {text}", session=session)
+            revised = await agent.run(REVISE.format(feedback=text), session=session)
+            if "|" not in revised.text:  # no overview table: the agent replied instead of revising
+                revised = await agent.run("Now return the complete revised report.", session=session)
             banner(f"WEEK 1: v{version} after feedback '{title}'")
             save_report(revised.text, f"{WEEK_1}_v{version}", f"WEEK 1 v{version}, after PM feedback: {title}")
             banner("PM FEEDBACK: another piece? Each one gives a new version of the report")
 
-        banner("FOUNDRY MEMORY: what was learned (waiting for extraction...)")
-        learned = await memory.wait_for_memories(project_client)
+        banner("FOUNDRY MEMORY: what the week 2 agent will recall")
+        print("Waiting for Foundry to learn from the feedback (please don't type)", end="", flush=True)
+        learned = await memory.wait_for_new_memories(project_client, WEEK_2, known=recalled)
         show(learned)
 
-        # The PM can remove anything that should not be remembered.
-        for m in learned:
-            if input(f"\nKeep this memory? [{m.kind}] {m.content}\n  [Y/n] ").strip().lower() in ("n", "no"):
+        # The PM decides on every memory: keep it or forget it. No default.
+        for i, m in enumerate(learned, 1):
+            answer = ""
+            while answer not in ("k", "f"):
+                answer = ask(f"\n{i}. [{m.kind}] {m.content}\n   Keep or forget? [k/f] ").lower()[:1]
+            if answer == "f":
                 await memory.forget(project_client, m.memory_id)
+                print("   Forgotten.")
 
         # Week 2: a brand-new agent and session, no chat history.
         # Only Foundry Memory connects week 1 and week 2.
-        input("\nPress Enter to run week 2...")
+        ask("\nPress Enter to run week 2...")
         await write_report(project_client, WEEK_2, "WEEK 2")
         print(f"\nAll versions are in {OUTPUT}/ as PDF and Markdown, ready to compare.")
 

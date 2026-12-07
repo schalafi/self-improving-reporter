@@ -30,7 +30,8 @@ Default RAG rules:
 
 If memories about how the PM wants the report are provided, follow them:
 they override the default template.
-When the PM gives feedback, revise the report accordingly.
+When the PM gives feedback, apply it right away and reply with the complete revised report,
+not a comment about it.
 """
 
 
