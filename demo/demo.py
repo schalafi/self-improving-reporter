@@ -20,6 +20,7 @@ from agent import create_reporter
 
 WEEK_1, WEEK_2 = "week1", "week2"
 OUTPUT = Path(__file__).parent / "output"
+STATUS_ICONS = {"🔴": "#d32f2f", "🟡": "#f9a825", "🟢": "#2e7d32"}  # the PDF font has no color emoji
 PDF_CSS = "table, th, td { border: 1px solid #999; border-collapse: collapse; padding: 4px; }"
 REVISE = (
     "PM feedback on this report: {feedback}\n\n"
@@ -61,6 +62,8 @@ def save_report(text: str, name: str, version: str) -> None:
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / f"{name}.md").write_text(text, encoding="utf-8")
     pdf = MarkdownPdf(toc_level=0)
+    for icon, color in STATUS_ICONS.items():
+        text = text.replace(icon, f'<span style="color:{color}">●</span>')
     pdf.add_section(Section(f"*{version}*\n\n{text}"), user_css=PDF_CSS)
     pdf.save(OUTPUT / f"{name}.pdf")
     print(f"\n>> Saved output/{name}.pdf")
