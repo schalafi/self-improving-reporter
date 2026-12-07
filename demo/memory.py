@@ -54,23 +54,28 @@ async def ensure_store(client: AIProjectClient) -> None:
     )
 
 
-async def list_memories(client: AIProjectClient) -> list:
-    """Everything Foundry has learned in our scope (first page of up to 100 is plenty for the demo).
+async def recall(client: AIProjectClient, week: str) -> list:
+    """What the agent will get for this week's report: the same search FoundryMemoryProvider runs.
 
-    Only one page is read: the SDK pages with `last_id`, which can loop if the service keeps returning one.
+    (We don't use list_memories: in the preview it returns placeholder items, not what was learned.)
     """
-    pages = client.beta.memory_stores.list_memories(store_name(), scope=scope(), limit=100).by_page()
-    return [m async for m in await anext(pages)]
+    request = {"type": "message", "role": "user", "content": f"Write the weekly report for week {week}."}
+    result = await client.beta.memory_stores.search_memories(store_name(), scope=scope(), items=[request])
+    return [m.memory_item for m in result.memories]
 
 
-async def wait_for_memories(client: AIProjectClient, timeout_s: int = 120) -> list:
-    """Memory extraction runs in the background in Foundry. Wait until it shows up."""
+async def wait_for_new_memories(client: AIProjectClient, week: str, known: list, timeout_s: int = 120) -> list:
+    """Memory extraction runs in the background in Foundry. Poll until something new is recalled."""
+    known_ids = {m.memory_id for m in known}
     for _ in range(timeout_s // 5):
-        memories = await list_memories(client)
-        if any(m.kind == "procedural" for m in memories):
+        memories = await recall(client, week)
+        if any(m.memory_id not in known_ids for m in memories):
+            print()
             return memories
+        print(".", end="", flush=True)
         await asyncio.sleep(5)
-    return await list_memories(client)
+    print("\n(nothing new yet: Foundry can take a few minutes, run the demo again to see it)")
+    return await recall(client, week)
 
 
 async def forget(client: AIProjectClient, memory_id: str) -> None:

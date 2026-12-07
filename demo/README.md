@@ -49,7 +49,7 @@ Steps 1 to 3 happen in Foundry in the background, which is why the demo waits fo
 - **Store** (`memory.ensure_store`): a Foundry memory store created with `procedural_memory_enabled=True`. It needs a chat model (to extract memories) and an embedding model (to find them).
 - **Learn** (automatic): after every agent run, `FoundryMemoryProvider` sends the messages to the store. Foundry decides what is worth remembering and how to phrase it.
 - **Recall** (automatic): before every agent run, `FoundryMemoryProvider` searches the store and injects the relevant memories. Week 2 uses a brand-new agent and session, so memory is the only link to week 1.
-- **Review** (`memory.list_memories`, `memory.forget`): the demo prints what Foundry learned and lets the PM delete anything that shouldn't be kept.
+- **Review** (`memory.recall`, `memory.forget`): the demo runs the same search the agent runs for the week 2 report, prints what comes back, and lets the PM delete anything that shouldn't be kept. (We don't use `list_memories`: in the preview it returns placeholder items.)
 
 ## What you see when you run it
 
@@ -58,12 +58,12 @@ Steps 1 to 3 happen in Foundry in the background, which is why the demo waits fo
 | # | Screen | What happens |
 |---|--------|--------------|
 | 0 | (nothing shown) | Creates the memory store if needed. `--reset` deletes the demo's scope, so nothing is remembered. |
-| 1 | **FOUNDRY MEMORY before week 1** | Lists the store: empty on a clean run. |
+| 1 | *Foundry Memory recalls N memories* | One line: what the agent will recall for week 1. 0 on a clean run. |
 | 2 | **WEEK 1: draft report** | A new agent reads week1 with its tools and uses the default template. Saved to `output/week1_v0_draft.pdf` (and `.md`). |
-| 3 | **PM FEEDBACK** | Pick a sample from `data/feedback_samples.json` by number (Enter = 1) or type your own corrections. Same session, so the agent revises the same report. |
+| 3 | **PM FEEDBACK** | Pick a sample from `data/feedback_samples.json` by number or type your own corrections. Enter = no feedback: nothing is sent or saved. Same session, so the agent revises the same report. |
 | 4 | **WEEK 1: v1, v2, ...** | Each piece of feedback gives a new version, saved as `output/week1_v1.pdf`, `week1_v2.pdf`, ... After each run Foundry extracts memories. Give more feedback, or press Enter when done. |
-| 5 | **FOUNDRY MEMORY: what was learned** | Waits (up to 2 minutes) for extraction, then lists the memories by kind. Look for `[procedural]`. |
-| 6 | *Keep this memory?* | Answer n to delete a memory from Foundry. |
+| 5 | **FOUNDRY MEMORY: what the week 2 agent will recall** | Waits (dots, up to 2 minutes) until Foundry has learned something new, then lists what week 2 will get, by kind. Look for `[procedural]`. Don't type while it waits. |
+| 6 | *Type the numbers to forget* | e.g. `2,3` deletes those memories from Foundry. Enter keeps all. |
 | 7 | *Press Enter to run week 2* | Pause to talk through what was learned. |
 | 8 | **WEEK 2: draft report** | A brand-new agent and session writes the week2 report. Foundry Memory recalls the procedures and the report follows them. Saved to `output/week2_v0_draft.pdf`. |
 
