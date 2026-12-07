@@ -23,6 +23,11 @@ WEEK_1, WEEK_2 = "week1", "week2"
 OUTPUT = Path(__file__).parent / "output"
 FEEDBACK_SAMPLES = Path(__file__).parent / "data" / "feedback_samples.json"
 PDF_CSS = "table, th, td { border: 1px solid #999; border-collapse: collapse; padding: 4px; }"
+REVISE = (
+    "PM feedback on this report: {feedback}\n\n"
+    "Apply it now. Reply with the complete revised report only, from the title to the end: "
+    "no comments, no questions."
+)
 REQUIRED = ("FOUNDRY_PROJECT_ENDPOINT", "FOUNDRY_MODEL", "FOUNDRY_EMBEDDING_MODEL")
 
 
@@ -116,7 +121,9 @@ async def main() -> None:
             title, text = feedback
             version += 1
             print(f"\nRevising the report (v{version})...")
-            revised = await agent.run(f"PM feedback on this report: {text}", session=session)
+            revised = await agent.run(REVISE.format(feedback=text), session=session)
+            if "|" not in revised.text:  # no overview table: the agent replied instead of revising
+                revised = await agent.run("Now return the complete revised report.", session=session)
             banner(f"WEEK 1: v{version} after feedback '{title}'")
             save_report(revised.text, f"{WEEK_1}_v{version}", f"WEEK 1 v{version}, after PM feedback: {title}")
             banner("PM FEEDBACK: another piece? Each one gives a new version of the report")
