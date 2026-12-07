@@ -51,7 +51,7 @@ week 2 run ◄── FoundryMemoryProvider.before_run
 
 Compare `output/week1.md` and `output/week2.md`. Running again **without** `--reset` starts week 1 with what was learned. You can also see the memories in the Foundry portal.
 
-**Try each feedback sample.** Each sample changes the report in a different, visible way (risks first, a forecast column, a decisions table, plain language). Run once per sample and compare the reports: `--reset` shows one sample on its own, and running without it shows how a new sample is added to what was already learned.
+**Try each feedback sample.** Each sample changes the report in a different, visible way (plain business language, decisions first, risks first, a sprint forecast). Run once per sample and compare the reports: `--reset` shows one sample on its own, and running without it shows how a new sample is added to what was already learned.
 
 ## Run
 

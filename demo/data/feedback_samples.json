@@ -2,24 +2,24 @@
   "_note": "PM feedback samples for the PM FEEDBACK step of demo.py. Each one changes the report in a different, visible way. 'look_for' says what should change in the next report.",
   "samples": [
     {
-      "title": "Risks first (the original rule)",
-      "feedback": "From now on, every week: put risks and blockers before progress. Order the projects by risk, worst first. Keep the executive summary to 5 bullets. Treat items tagged 'Waiting on Client' as blocked. Name the owner of every blocker.",
-      "look_for": "Risks before progress, riskiest project first, 5-bullet summary, every blocker has an owner."
+      "title": "Plain business language",
+      "feedback": "From now on, write for executives, not engineers: no ticket jargon, and add one plain sentence on customer impact for every Red or Amber project.",
+      "look_for": "No P1/SDK jargon, and a customer impact sentence for each Red or Amber project."
     },
     {
-      "title": "Sprint forecast column",
-      "feedback": "Leadership asks every week whether we will finish the sprint. From now on, add a 'Forecast' column to the portfolio table: points completed per day so far, times the sprint length, as a % of committed points. Any project forecast under 80% is at least Amber, even without blockers. Say in the reason when the forecast is what changed the RAG.",
-      "look_for": "A new Forecast % column in the overview table, and RAG reasons that mention the forecast."
+      "title": "Decisions first",
+      "feedback": "From now on, put a short 'Decisions needed' list right after the overview table, each with an owner and a date. Drop 'Asks for Leadership'.",
+      "look_for": "A Decisions needed list near the top with owners and dates, no Asks for Leadership at the end."
     },
     {
-      "title": "Decisions table for leadership",
-      "feedback": "Leadership reads this on their phone. From now on, replace 'Asks for Leadership' with a 'Decisions needed' table placed right after the portfolio overview, with columns: decision, why it matters, owner, decide by (a date). Only list real decisions, at most 3. Drop the closing sentence.",
-      "look_for": "A Decisions needed table near the top with owners and dates, no Asks for Leadership list at the end."
+      "title": "Risks first",
+      "feedback": "From now on, put risks and blockers before progress, riskiest project first, and name the owner of every blocker. Treat 'Waiting on Client' items as blocked.",
+      "look_for": "Risks before progress, riskiest project first, every blocker has an owner."
     },
     {
-      "title": "Plain language and days left",
-      "feedback": "Write for executives who are not engineers. From now on, no ticket jargon: say 'blocked' instead of P1, Bug or SDK names, and explain the customer impact in one plain sentence for every Red or Amber project. Give deadlines as days left (for example 'due in 3 days') instead of dates, and mark anything past its target date as OVERDUE.",
-      "look_for": "A 'Customer impact' sentence per Red/Amber project, 'due in N days' instead of dates, OVERDUE labels, no P1/SDK jargon."
+      "title": "Sprint forecast",
+      "feedback": "From now on, add a 'Forecast' column to the overview table: the % of committed points we will finish at the current pace. Under 80% means at least Amber.",
+      "look_for": "A Forecast % column in the overview table, and RAG reasons that mention it."
     }
   ]
 }
