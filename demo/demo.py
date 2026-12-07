@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
+from markdown_pdf import MarkdownPdf, Section
 
 import memory
 from agent import create_reporter
@@ -21,6 +22,7 @@ from agent import create_reporter
 WEEK_1, WEEK_2 = "week1", "week2"
 OUTPUT = Path(__file__).parent / "output"
 FEEDBACK_SAMPLES = Path(__file__).parent / "data" / "feedback_samples.json"
+PDF_CSS = "table, th, td { border: 1px solid #999; border-collapse: collapse; padding: 4px; }"
 REQUIRED = ("FOUNDRY_PROJECT_ENDPOINT", "FOUNDRY_MODEL", "FOUNDRY_EMBEDDING_MODEL")
 
 
@@ -35,28 +37,43 @@ def show(memories: list) -> None:
         print(f"- [{m.kind}] {m.content}")
 
 
-def ask_for_feedback() -> str:
-    """Pick a sample from data/feedback_samples.json, or type your own feedback."""
+def ask_for_feedback(first: bool) -> tuple[str, str] | None:
+    """Pick a sample from data/feedback_samples.json, type your own, or press Enter to finish."""
     samples = json.loads(FEEDBACK_SAMPLES.read_text(encoding="utf-8"))["samples"]
     for i, sample in enumerate(samples, 1):
         print(f"  {i}. {sample['title']}")
-    answer = input("Type a sample number or your own feedback (Enter = 1):\n> ").strip() or "1"
+    hint = "Enter = 1" if first else "Enter = done"
+    answer = input(f"Type a sample number or your own feedback ({hint}):\n> ").strip()
+    if not answer:
+        if not first:
+            return None
+        answer = "1"
     if not (answer.isdigit() and 1 <= int(answer) <= len(samples)):
-        return answer  # the PM's own words
+        return "PM's own feedback", answer
     sample = samples[int(answer) - 1]
     print(f"\n{sample['feedback']}\n\nLook for in the next report: {sample['look_for']}")
-    return sample["feedback"]
+    return sample["title"], sample["feedback"]
+
+
+def save_report(text: str, name: str, version: str) -> None:
+    """Show the report and save it as Markdown and PDF in output/, one file per version."""
+    print(text)
+    OUTPUT.mkdir(exist_ok=True)
+    (OUTPUT / f"{name}.md").write_text(text, encoding="utf-8")
+    pdf = MarkdownPdf(toc_level=0)
+    pdf.add_section(Section(f"*{version}*\n\n{text}"), user_css=PDF_CSS)
+    pdf.save(OUTPUT / f"{name}.pdf")
+    print(f"\n>> Saved output/{name}.pdf")
 
 
 async def write_report(project_client, week: str, label: str):
     """A fresh agent and session. Foundry Memory adds what it learned before the run."""
     agent = create_reporter(project_client)
     session = agent.create_session()
+    print(f"\nWriting the {week} report...")
     response = await agent.run(f"Write the weekly report for week {week}.", session=session)
-    banner(f"{label}: draft report for {week}")
-    print(response.text)
-    OUTPUT.mkdir(exist_ok=True)
-    (OUTPUT / f"{week}.md").write_text(response.text, encoding="utf-8")
+    banner(f"{label}: draft report")
+    save_report(response.text, f"{week}_v0_draft", f"{label} draft, before any feedback this week")
     return agent, session
 
 
@@ -71,6 +88,7 @@ async def main() -> None:
         sys.exit(f"Missing {', '.join(missing)}. Copy demo/.env.example to demo/.env and fill it in.")
 
     async with memory.project_client() as project_client:
+        print("Connecting to Foundry Memory...")
         await memory.ensure_store(project_client)
         if args.reset:
             await memory.reset(project_client)
@@ -78,16 +96,22 @@ async def main() -> None:
         banner(f"FOUNDRY MEMORY before week 1 (store '{memory.store_name()}', scope '{memory.scope()}')")
         show(await memory.list_memories(project_client))
 
-        # Week 1: nothing learned yet, the agent uses the default template.
+        # Week 1: the agent uses the default template plus anything already learned.
         agent, session = await write_report(project_client, WEEK_1, "WEEK 1")
 
-        # The PM reviews and asks for changes. After this run, FoundryMemoryProvider
-        # sends the conversation to Foundry, which extracts reusable procedures.
+        # The PM reviews and asks for changes, one piece of feedback at a time.
+        # Each one gives a new version of the report. After every run,
+        # FoundryMemoryProvider sends the conversation to Foundry, which extracts procedures.
         banner("PM FEEDBACK")
-        feedback = ask_for_feedback()
-        revised = await agent.run(f"PM feedback on this report: {feedback}", session=session)
-        banner("WEEK 1: revised report")
-        print(revised.text)
+        version = 0
+        while feedback := ask_for_feedback(first=version == 0):
+            title, text = feedback
+            version += 1
+            print(f"\nRevising the report (v{version})...")
+            revised = await agent.run(f"PM feedback on this report: {text}", session=session)
+            banner(f"WEEK 1: v{version} after feedback '{title}'")
+            save_report(revised.text, f"{WEEK_1}_v{version}", f"WEEK 1 v{version}, after PM feedback: {title}")
+            banner("PM FEEDBACK: another piece? Each one gives a new version of the report")
 
         banner("FOUNDRY MEMORY: what was learned (waiting for extraction...)")
         learned = await memory.wait_for_memories(project_client)
@@ -102,7 +126,7 @@ async def main() -> None:
         # Only Foundry Memory connects week 1 and week 2.
         input("\nPress Enter to run week 2...")
         await write_report(project_client, WEEK_2, "WEEK 2")
-        print(f"\nBoth drafts are saved in {OUTPUT}/ for side-by-side comparison.")
+        print(f"\nAll versions are in {OUTPUT}/ as PDF and Markdown, ready to compare.")
 
 
 if __name__ == "__main__":
