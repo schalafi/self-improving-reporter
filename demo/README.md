@@ -14,6 +14,7 @@ Setup: [configuration guide](../docs/configuration_guide.md).
 | `memory.py` | Creates the Foundry memory store (procedural memory on) and lists / deletes memories for the demo |
 | `tools.py` | Custom tools: `list_projects`, `get_work_items` |
 | `data/work_items.json` | Sample ADO data: 3 projects, 2 weeks |
+| `data/feedback_samples.json` | PM feedback samples to pick at the PM FEEDBACK step, each with what to look for in the next report |
 
 ## How the memory works
 
@@ -59,7 +60,7 @@ Steps 1 to 3 happen in Foundry in the background, which is why the demo waits fo
 | 0 | (nothing shown) | Creates the memory store if needed. `--reset` deletes the demo's scope, so nothing is remembered. |
 | 1 | **FOUNDRY MEMORY before week 1** | Lists the store: empty on a clean run. |
 | 2 | **WEEK 1: draft report** | A new agent reads week1 with its tools and uses the default template. Saved to `output/week1.md`. |
-| 3 | **PM FEEDBACK** | You type the PM's corrections (Enter uses the sample). Same session, so the agent revises the same report. |
+| 3 | **PM FEEDBACK** | Pick a sample from `data/feedback_samples.json` by number (Enter = 1) or type your own corrections. Same session, so the agent revises the same report. |
 | 4 | **WEEK 1: revised report** | The report with the feedback applied. After this run Foundry starts extracting memories. |
 | 5 | **FOUNDRY MEMORY: what was learned** | Waits (up to 2 minutes) for extraction, then lists the memories by kind. Look for `[procedural]`. |
 | 6 | *Keep this memory?* | Answer n to delete a memory from Foundry. |
@@ -67,6 +68,8 @@ Steps 1 to 3 happen in Foundry in the background, which is why the demo waits fo
 | 8 | **WEEK 2: draft report** | A brand-new agent and session writes the week2 report. Foundry Memory recalls the procedures and the report follows them. Saved to `output/week2.md`. |
 
 Compare `output/week1.md` and `output/week2.md`. Running again **without** `--reset` starts week 1 with what was learned. You can also see the memories in the Foundry portal.
+
+**Try each feedback sample.** Each sample changes the report in a different, visible way (plain business language, decisions first, risks first, a sprint forecast). Run once per sample and compare the reports: `--reset` shows one sample on its own, and running without it shows how a new sample is added to what was already learned.
 
 ## Run
 
