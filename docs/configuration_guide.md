@@ -1,6 +1,6 @@
 # Configuration Guide: Procedural Memory Demo
 
-> **Foundry Memory is in public preview and only available in some regions.** East US is **not** one of them, so the resource must be in a supported region such as **East US 2**. Supported regions (per [Memory in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory)): Australia East, Brazil South, Canada East, East US 2, France Central, Italy North, Japan East, Korea Central, North Central US, Norway East, South Africa North, South India, Sweden Central, Switzerland North, UAE North, UK South, West US, West US 2, West US 3.
+> **Foundry Memory is in public preview and only available in some regions.** East US is **not** one of them, so the resource must be in a supported region such as **East US 2**. Check region availability before adopting any new feature, see [Lessons Learned](lessons_learned.md). Supported regions (per [Memory in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory)): Australia East, Brazil South, Canada East, East US 2, France Central, Italy North, Japan East, Korea Central, North Central US, Norway East, South Africa North, South India, Sweden Central, Switzerland North, UAE North, UK South, West US, West US 2, West US 3.
 
 How to set up Azure and your machine to run the [first demo](first_demo_plan.md) (`demo/demo.py`).
 
@@ -10,14 +10,14 @@ How to set up Azure and your machine to run the [first demo](first_demo_plan.md)
 |---------|-------|
 | Subscription | Azure subscription 1 |
 | Resource group | `rg-self-improving-reporter` (new, dedicated to this demo) |
-| Foundry resource name | `sir-foundry-demo` |
+| Foundry resource name | `sir-foundry-eus2` (the old `sir-foundry-demo` is in East US and is retired) |
 | Region | East US 2 (Foundry Memory is not available in East US) |
-| Application Insights | `appi-sir-foundry-demo-2437` (new, created with the resource) |
-| Default project name | `rg-self-improving-reporter-proj` |
+| Application Insights | new, created with the resource |
+| Default project name | `sir-reporter-proj` |
 | Chat model deployment | `gpt-4.1-mini` (Global Standard) |
 | Embedding model deployment | `text-embedding-3-small` (needed by Foundry Memory) |
 | Memory store | `reporter-memory`, scope `pm-weekly-report` (created by `demo.py`) |
-| Project endpoint | `https://sir-foundry-demo.services.ai.azure.com/api/projects/rg-self-improving-reporter-proj` (confirm on the project's Overview page) |
+| Project endpoint | `https://sir-foundry-eus2.services.ai.azure.com/api/projects/sir-reporter-proj` (confirm on the project's Overview page) |
 
 The resource group, Foundry resource and project are separate from any existing Foundry project, so the demo can be deleted cleanly by deleting the resource group.
 
@@ -29,10 +29,10 @@ The resource group, Foundry resource and project are separate from any existing 
 2. **Basics** tab:
    - **Subscription:** Azure subscription 1
    - **Resource group:** *Create new* → `rg-self-improving-reporter`
-   - **Name:** `sir-foundry-demo` (must be globally unique)
+   - **Name:** `sir-foundry-eus2` (must be globally unique)
    - **Region:** East US 2 (or another region that supports Foundry Memory, see the note at the top)
    - **Application Insights:** keep the new one it proposes. It enables agent tracing, which is useful to show tool calls during the demo.
-   - **Default project name:** `rg-self-improving-reporter-proj`
+   - **Default project name:** `sir-reporter-proj`
 3. Leave the other tabs at their defaults. Click **Review + create**, then **Create**. It takes about 2 minutes.
 
 ## 2. Deploy the model
@@ -48,7 +48,7 @@ The memory store itself is created by `demo.py` on the first run (procedural mem
 
 Access control (IAM) is not a separate service, so searching "access control" in the portal only finds unrelated items such as *Billing access control*. It is a page inside each resource:
 
-1. In the portal's top search bar, search for `sir-foundry-demo` and open the Foundry resource (type *Foundry*).
+1. In the portal's top search bar, search for `sir-foundry-eus2` and open the Foundry resource (type *Foundry*).
 2. In its left menu, click **Access control (IAM)** → **Check access** → **View my access**, and confirm your account has the **Foundry User** role. The Azure **Owner** role alone is not enough: it manages the resource but has no data actions, so it cannot call models or run agents.
 3. If it is missing: **+ Add** → **Add role assignment** → search *Foundry User* → **Next** → **+ Select members** → your account → **Review + assign**. It can take a few minutes to apply.
 
