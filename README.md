@@ -14,6 +14,7 @@ Current (weekly ADO report):
 - [Implementation plan](docs/Implementation_Plan.md): Azure building blocks, phases, report template, demo script and risks.
 - [Concept](docs/Self_Improving_Reporter_PoC.md): the weekly report scenario, procedural and long-term memory, leadership pitch.
 - [Diagrams](docs/Self_improving_reporter_Diagrams.md): capability map, Azure architecture, weekly run, learning loop, data model and report structure.
+- [Lessons learned](docs/lessons_learned.md): check region availability before adopting a new feature.
 
 Original concept (kept for reference):
 
