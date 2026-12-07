@@ -8,7 +8,6 @@ Run:  python demo.py          (add --reset to forget learned memories first)
 
 import argparse
 import asyncio
-import json
 import os
 import sys
 from pathlib import Path
@@ -21,7 +20,6 @@ from agent import create_reporter
 
 WEEK_1, WEEK_2 = "week1", "week2"
 OUTPUT = Path(__file__).parent / "output"
-FEEDBACK_SAMPLES = Path(__file__).parent / "data" / "feedback_samples.json"
 PDF_CSS = "table, th, td { border: 1px solid #999; border-collapse: collapse; padding: 4px; }"
 REVISE = (
     "PM feedback on this report: {feedback}\n\n"
@@ -52,19 +50,9 @@ def ask(prompt: str) -> str:
     return input(prompt).strip()
 
 
-def ask_for_feedback() -> tuple[str, str] | None:
-    """Pick a sample from data/feedback_samples.json, type your own, or press Enter for no (more) feedback."""
-    samples = json.loads(FEEDBACK_SAMPLES.read_text(encoding="utf-8"))["samples"]
-    for i, sample in enumerate(samples, 1):
-        print(f"  {i}. {sample['title']}")
-    answer = ask("Type a sample number or your own feedback (Enter = no feedback, nothing is saved):\n> ")
-    if not answer:
-        return None
-    if not (answer.isdigit() and 1 <= int(answer) <= len(samples)):
-        return "PM's own feedback", answer
-    sample = samples[int(answer) - 1]
-    print(f"\n{sample['feedback']}\n\nLook for in the next report: {sample['look_for']}")
-    return sample["title"], sample["feedback"]
+def ask_for_feedback() -> str:
+    """The PM's feedback in their own words. Enter = no feedback: nothing is sent or saved."""
+    return ask("Type the PM's feedback (Enter = no feedback, nothing is saved):\n> ")
 
 
 def save_report(text: str, name: str, version: str) -> None:
@@ -117,15 +105,14 @@ async def main() -> None:
         # FoundryMemoryProvider sends the conversation to Foundry, which extracts procedures.
         banner("PM FEEDBACK")
         version = 0
-        while feedback := ask_for_feedback():
-            title, text = feedback
+        while text := ask_for_feedback():
             version += 1
             print(f"\nRevising the report (v{version})...")
             revised = await agent.run(REVISE.format(feedback=text), session=session)
             if "|" not in revised.text:  # no overview table: the agent replied instead of revising
                 revised = await agent.run("Now return the complete revised report.", session=session)
-            banner(f"WEEK 1: v{version} after feedback '{title}'")
-            save_report(revised.text, f"{WEEK_1}_v{version}", f"WEEK 1 v{version}, after PM feedback: {title}")
+            banner(f"WEEK 1: v{version} after feedback: {text}")
+            save_report(revised.text, f"{WEEK_1}_v{version}", f"WEEK 1 v{version}, after PM feedback: {text}")
             banner("PM FEEDBACK: another piece? Each one gives a new version of the report")
 
         banner("FOUNDRY MEMORY: what the week 2 agent will recall")

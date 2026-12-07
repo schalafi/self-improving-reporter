@@ -1,5 +1,5 @@
 {
-  "_note": "PM feedback samples for the PM FEEDBACK step of demo.py. Each one changes the report in a different, visible way. 'look_for' says what should change in the next report.",
+  "_note": "PM feedback examples to copy and paste at the PM FEEDBACK step of demo.py. Each one changes the report in a different, visible way. 'look_for' says what should change in the next report.",
   "samples": [
     {
       "title": "Plain business language",
