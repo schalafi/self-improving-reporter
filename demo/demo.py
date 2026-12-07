@@ -6,7 +6,9 @@ report follows it without being asked.
 Run:  python demo.py          (add --reset to forget learned memories first)
 """
 
+import argparse
 import asyncio
+import json
 import os
 import sys
 from pathlib import Path
@@ -18,13 +20,7 @@ from agent import create_reporter
 
 WEEK_1, WEEK_2 = "week1", "week2"
 OUTPUT = Path(__file__).parent / "output"
-DEFAULT_FEEDBACK = (
-    "From now on, every week: put risks and blockers before progress. "
-    "Order the projects by risk, worst first. "
-    "Keep the executive summary to 5 bullets. "
-    "Treat items tagged 'Waiting on Client' as blocked. "
-    "Name the owner of every blocker."
-)
+FEEDBACK_SAMPLES = Path(__file__).parent / "data" / "feedback_samples.json"
 REQUIRED = ("FOUNDRY_PROJECT_ENDPOINT", "FOUNDRY_MODEL", "FOUNDRY_EMBEDDING_MODEL")
 
 
@@ -37,6 +33,19 @@ def show(memories: list) -> None:
         print("(empty)")
     for m in memories:
         print(f"- [{m.kind}] {m.content}")
+
+
+def ask_for_feedback() -> str:
+    """Pick a sample from data/feedback_samples.json, or type your own feedback."""
+    samples = json.loads(FEEDBACK_SAMPLES.read_text(encoding="utf-8"))["samples"]
+    for i, sample in enumerate(samples, 1):
+        print(f"  {i}. {sample['title']}")
+    answer = input("Type a sample number or your own feedback (Enter = 1):\n> ").strip() or "1"
+    if not (answer.isdigit() and 1 <= int(answer) <= len(samples)):
+        return answer  # the PM's own words
+    sample = samples[int(answer) - 1]
+    print(f"\n{sample['feedback']}\n\nLook for in the next report: {sample['look_for']}")
+    return sample["feedback"]
 
 
 async def write_report(project_client, week: str, label: str):
@@ -52,6 +61,10 @@ async def write_report(project_client, week: str, label: str):
 
 
 async def main() -> None:
+    parser = argparse.ArgumentParser(description="Procedural memory demo with Microsoft Foundry Memory.")
+    parser.add_argument("--reset", action="store_true", help="forget everything learned in the demo's memory scope first")
+    args = parser.parse_args()  # a typo such as "reset" without dashes stops here instead of being ignored
+
     load_dotenv(Path(__file__).parent / ".env")  # demo/.env, wherever you run from
     missing = [k for k in REQUIRED if not os.getenv(k)]
     if missing:
@@ -59,7 +72,7 @@ async def main() -> None:
 
     async with memory.project_client() as project_client:
         await memory.ensure_store(project_client)
-        if "--reset" in sys.argv:
+        if args.reset:
             await memory.reset(project_client)
 
         banner(f"FOUNDRY MEMORY before week 1 (store '{memory.store_name()}', scope '{memory.scope()}')")
@@ -71,8 +84,7 @@ async def main() -> None:
         # The PM reviews and asks for changes. After this run, FoundryMemoryProvider
         # sends the conversation to Foundry, which extracts reusable procedures.
         banner("PM FEEDBACK")
-        feedback = input("Feedback (Enter for the sample):\n> ").strip() or DEFAULT_FEEDBACK
-        print(feedback)
+        feedback = ask_for_feedback()
         revised = await agent.run(f"PM feedback on this report: {feedback}", session=session)
         banner("WEEK 1: revised report")
         print(revised.text)
