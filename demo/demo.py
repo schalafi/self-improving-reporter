@@ -126,12 +126,14 @@ async def main() -> None:
         learned = await memory.wait_for_new_memories(project_client, WEEK_2, known=recalled)
         show(learned)
 
-        # The PM can remove anything that should not be remembered.
-        answer = ask("\nType the numbers to forget (e.g. 2,3), or Enter to keep all:\n> ")
-        for n in answer.replace(",", " ").split():
-            if n.isdigit() and 1 <= int(n) <= len(learned):
-                await memory.forget(project_client, learned[int(n) - 1].memory_id)
-                print(f"Forgot {n}.")
+        # The PM decides on every memory: keep it or forget it. No default.
+        for i, m in enumerate(learned, 1):
+            answer = ""
+            while answer not in ("k", "f"):
+                answer = ask(f"\n{i}. [{m.kind}] {m.content}\n   Keep or forget? [k/f] ").lower()[:1]
+            if answer == "f":
+                await memory.forget(project_client, m.memory_id)
+                print("   Forgotten.")
 
         # Week 2: a brand-new agent and session, no chat history.
         # Only Foundry Memory connects week 1 and week 2.

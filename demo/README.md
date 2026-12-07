@@ -63,7 +63,7 @@ Steps 1 to 3 happen in Foundry in the background, which is why the demo waits fo
 | 3 | **PM FEEDBACK** | Pick a sample from `data/feedback_samples.json` by number or type your own corrections. Enter = no feedback: nothing is sent or saved. Same session, so the agent revises the same report. |
 | 4 | **WEEK 1: v1, v2, ...** | Each piece of feedback gives a new version, saved as `output/week1_v1.pdf`, `week1_v2.pdf`, ... After each run Foundry extracts memories. Give more feedback, or press Enter when done. |
 | 5 | **FOUNDRY MEMORY: what the week 2 agent will recall** | Waits (dots, up to 2 minutes) until Foundry has learned something new, then lists what week 2 will get, by kind. Look for `[procedural]`. Don't type while it waits. |
-| 6 | *Type the numbers to forget* | e.g. `2,3` deletes those memories from Foundry. Enter keeps all. |
+| 6 | *Keep or forget? [k/f]* | Asked for every memory, no default: `f` deletes it from Foundry, `k` keeps it. |
 | 7 | *Press Enter to run week 2* | Pause to talk through what was learned. |
 | 8 | **WEEK 2: draft report** | A brand-new agent and session writes the week2 report. Foundry Memory recalls the procedures and the report follows them. Saved to `output/week2_v0_draft.pdf`. |
 
