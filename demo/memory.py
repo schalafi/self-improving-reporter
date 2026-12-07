@@ -55,8 +55,12 @@ async def ensure_store(client: AIProjectClient) -> None:
 
 
 async def list_memories(client: AIProjectClient) -> list:
-    """Everything Foundry has learned in our scope."""
-    return [m async for m in client.beta.memory_stores.list_memories(store_name(), scope=scope())]
+    """Everything Foundry has learned in our scope (first page of up to 100 is plenty for the demo).
+
+    Only one page is read: the SDK pages with `last_id`, which can loop if the service keeps returning one.
+    """
+    pages = client.beta.memory_stores.list_memories(store_name(), scope=scope(), limit=100).by_page()
+    return [m async for m in await anext(pages)]
 
 
 async def wait_for_memories(client: AIProjectClient, timeout_s: int = 120) -> list:

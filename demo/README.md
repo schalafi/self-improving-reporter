@@ -59,17 +59,17 @@ Steps 1 to 3 happen in Foundry in the background, which is why the demo waits fo
 |---|--------|--------------|
 | 0 | (nothing shown) | Creates the memory store if needed. `--reset` deletes the demo's scope, so nothing is remembered. |
 | 1 | **FOUNDRY MEMORY before week 1** | Lists the store: empty on a clean run. |
-| 2 | **WEEK 1: draft report** | A new agent reads week1 with its tools and uses the default template. Saved to `output/week1.md`. |
+| 2 | **WEEK 1: draft report** | A new agent reads week1 with its tools and uses the default template. Saved to `output/week1_v0_draft.pdf` (and `.md`). |
 | 3 | **PM FEEDBACK** | Pick a sample from `data/feedback_samples.json` by number (Enter = 1) or type your own corrections. Same session, so the agent revises the same report. |
-| 4 | **WEEK 1: revised report** | The report with the feedback applied. After this run Foundry starts extracting memories. |
+| 4 | **WEEK 1: v1, v2, ...** | Each piece of feedback gives a new version, saved as `output/week1_v1.pdf`, `week1_v2.pdf`, ... After each run Foundry extracts memories. Give more feedback, or press Enter when done. |
 | 5 | **FOUNDRY MEMORY: what was learned** | Waits (up to 2 minutes) for extraction, then lists the memories by kind. Look for `[procedural]`. |
 | 6 | *Keep this memory?* | Answer n to delete a memory from Foundry. |
 | 7 | *Press Enter to run week 2* | Pause to talk through what was learned. |
-| 8 | **WEEK 2: draft report** | A brand-new agent and session writes the week2 report. Foundry Memory recalls the procedures and the report follows them. Saved to `output/week2.md`. |
+| 8 | **WEEK 2: draft report** | A brand-new agent and session writes the week2 report. Foundry Memory recalls the procedures and the report follows them. Saved to `output/week2_v0_draft.pdf`. |
 
-Compare `output/week1.md` and `output/week2.md`. Running again **without** `--reset` starts week 1 with what was learned. You can also see the memories in the Foundry portal.
+Every PDF starts with a line naming its version and the feedback it reflects, so you can compare them side by side (the Codespace has a PDF viewer extension; in an older Codespace, install `tomoki1207.pdf` or download the files). Running again **without** `--reset` starts week 1 with what was learned. You can also see the memories in the Foundry portal.
 
-**Try each feedback sample.** Each sample changes the report in a different, visible way (plain business language, decisions first, risks first, a sprint forecast). Run once per sample and compare the reports: `--reset` shows one sample on its own, and running without it shows how a new sample is added to what was already learned.
+**Try each feedback sample.** Each sample changes the report in a different, visible way (plain business language, decisions first, risks first, a sprint forecast). Give several samples in one run to get one PDF per feedback, or run once per sample: `--reset` shows one sample on its own, and running without it shows how a new sample is added to what was already learned.
 
 ## Run
 
