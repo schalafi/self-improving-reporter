@@ -40,19 +40,27 @@ def show(memories: list) -> None:
         print(f"  {i}. [{m.kind}] {m.content}")
 
 
+def stop() -> None:
+    sys.exit(f"\nDemo stopped. The reports so far are in {OUTPUT}/.")
+
+
 def ask(prompt: str) -> str:
-    """input(), after dropping anything typed while we were waiting, so no prompt answers itself."""
+    """input(), after dropping anything typed while we were waiting, so no prompt answers itself.
+    Type q at any prompt to stop the demo."""
     try:
         import termios
         termios.tcflush(sys.stdin, termios.TCIFLUSH)
     except Exception:
         pass  # not a terminal (or not Linux/macOS): nothing to drop
-    return input(prompt).strip()
+    answer = input(prompt).strip()
+    if answer.lower() == "q":
+        stop()
+    return answer
 
 
 def ask_for_feedback() -> str:
     """The PM's feedback in their own words. Enter = no feedback: nothing is sent or saved."""
-    return ask("Type the PM's feedback (Enter = no feedback, nothing is saved):\n> ")
+    return ask("Type the PM's feedback (Enter = no feedback, nothing is saved, q = quit):\n> ")
 
 
 def save_report(text: str, name: str, version: str) -> None:
@@ -124,7 +132,7 @@ async def main() -> None:
         for i, m in enumerate(learned, 1):
             answer = ""
             while answer not in ("k", "f"):
-                answer = ask(f"\n{i}. [{m.kind}] {m.content}\n   Keep or forget? [k/f] ").lower()[:1]
+                answer = ask(f"\n{i}. [{m.kind}] {m.content}\n   Keep or forget? [k/f, q = quit] ").lower()[:1]
             if answer == "f":
                 await memory.forget(project_client, m.memory_id)
                 print("   Forgotten.")
@@ -137,4 +145,7 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except (KeyboardInterrupt, EOFError):  # Ctrl+C or Ctrl+D: stop without a traceback
+        stop()
