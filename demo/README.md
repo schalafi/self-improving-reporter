@@ -57,17 +57,18 @@ Steps 1 to 3 happen in Foundry in the background, which is why the demo waits fo
 
 | # | Screen | What happens |
 |---|--------|--------------|
-| 0 | (nothing shown) | Creates the memory store if needed. `--reset` deletes the demo's scope, so nothing is remembered. |
-| 1 | *Foundry Memory recalls N memories* | One line: what the agent will recall for week 1. 0 on a clean run. |
-| 2 | **WEEK 1: draft report** | A new agent reads week1 with its tools and uses the default template. Saved to `output/week1_v0_draft.pdf` (and `.md`). |
-| 3 | **PM FEEDBACK** | Type the PM's corrections in your own words (examples to paste: `data/feedback_samples.json`). Enter = no feedback: nothing is sent or saved. Same session, so the agent revises the same report. |
-| 4 | **WEEK 1: v1, v2, ...** | Each piece of feedback gives a new version, saved as `output/week1_v1.pdf`, `week1_v2.pdf`, ... After each run Foundry extracts memories. Give more feedback, or press Enter when done. |
-| 5 | **FOUNDRY MEMORY: what the week 2 agent will recall** | Waits (dots, up to 2 minutes) until Foundry has learned something new, then lists what week 2 will get, by kind. Look for `[procedural]`. Don't type while it waits. |
-| 6 | *Keep or forget? [k/f]* | Asked for every memory, no default: `f` deletes it from Foundry, `k` keeps it. |
-| 7 | *Press Enter to run week 2* | Pause to talk through what was learned. |
-| 8 | **WEEK 2: draft report** | A brand-new agent and session writes the week2 report. Foundry Memory recalls the procedures and the report follows them. Saved to `output/week2_v0_draft.pdf`. |
+| 0 | *Connecting to Foundry Memory...* | Creates the memory store if needed. `--reset` deletes the demo's scope. Then a quick memory check: if Foundry Memory doesn't work for the project (for example in East US), the demo stops with **MEMORY ERROR** instead of running without memory. |
+| 1 | **WEEK 1: RECALLED FROM FOUNDRY MEMORY** | What Foundry gives the agent before it writes: the same search `FoundryMemoryProvider` runs. Empty on a clean run. |
+| 2 | *>> Saved output/run-.../week1_v0_draft.pdf* | A new agent writes the week 1 report. The report text is not printed: open the PDF. |
+| 3 | **PM FEEDBACK** | Type the PM's corrections in your own words (examples to paste: `data/feedback_samples.json`). Each one gives a new version, `week1_v1.pdf`, `week1_v2.pdf`, ... Same session, so the agent revises the same report. Enter when done (Enter with no feedback saves nothing). |
+| 4 | **LEARNED BY FOUNDRY** | Waits (dots, up to 2 minutes) for Foundry to extract procedures from the feedback, then lists only the new memories. Look for `[procedural]`. Don't type while it waits. |
+| 5 | *Keep or forget? [k/f]* | Asked for every new memory, no default: `f` deletes it from Foundry. |
+| 6 | *Press Enter to run week 2* | Pause to talk through what was learned. |
+| 7 | **WEEK 2: RECALLED FROM FOUNDRY MEMORY** | A brand-new agent and session, no chat history. The panel shows the procedures Foundry gives it, and `week2_v0_draft.pdf` follows them. |
 
-Every PDF starts with a line naming its version and the feedback it reflects, so you can compare them side by side (the Codespace has a PDF viewer extension; in an older Codespace, install `tomoki1207.pdf` or download the files). Running again **without** `--reset` starts week 1 with what was learned. You can also see the memories in the Foundry portal.
+Each run saves into its own folder, `output/run-<date>-<time>/`, so nothing is overwritten. Every PDF starts with its version and the feedback behind it, and ends with **Recalled from Foundry Memory**: the memories the agent got. `q` at any prompt (or Ctrl+C) stops the demo cleanly. Any memory problem during the run prints a **MEMORY ERROR** line.
+
+To show memory across runs: run once with `--reset` and give feedback, then run again **without** `--reset` and press Enter at the feedback prompt. The new week 1 draft already follows the feedback, and its panel shows why.
 
 **Try several pieces of feedback.** Give several in one run to get one PDF per feedback, or one per run: `--reset` shows one on its own, and running without it shows how new feedback is added to what was already learned. Examples to copy and paste are in `data/feedback_samples.json`.
 

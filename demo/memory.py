@@ -64,18 +64,40 @@ async def recall(client: AIProjectClient, week: str) -> list:
     return [m.memory_item for m in result.memories]
 
 
+async def check(client: AIProjectClient) -> None:
+    """Fail fast: make sure the memory store can be searched before the demo starts.
+
+    Without this, a region without Foundry Memory looks like it works: FoundryMemoryProvider
+    only logs a warning when it can't store or recall, and the agent goes on without memory.
+    """
+    try:
+        await recall(client, "week1")
+    except Exception as e:
+        raise SystemExit(
+            f"\nMEMORY ERROR: Foundry Memory is not working for this project ({type(e).__name__}: {e}).\n"
+            "Check that the Foundry project in FOUNDRY_PROJECT_ENDPOINT is in a region that supports "
+            "Memory (for example East US 2, not East US)."
+        )
+
+
 async def wait_for_new_memories(client: AIProjectClient, week: str, known: list, timeout_s: int = 120) -> list:
-    """Memory extraction runs in the background in Foundry. Poll until something new is recalled."""
+    """Memory extraction runs in the background in Foundry. Poll until something new is recalled.
+
+    Returns only the new memories.
+    """
     known_ids = {m.memory_id for m in known}
     for _ in range(timeout_s // 5):
-        memories = await recall(client, week)
-        if any(m.memory_id not in known_ids for m in memories):
+        new = [m for m in await recall(client, week) if m.memory_id not in known_ids]
+        if new:
             print()
-            return memories
+            return new
         print(".", end="", flush=True)
         await asyncio.sleep(5)
-    print("\n(nothing new yet: Foundry can take a few minutes, run the demo again to see it)")
-    return await recall(client, week)
+    print(
+        "\n\nMEMORY: Foundry learned nothing from the feedback in 2 minutes.\n"
+        "If this happens every time, the project's region probably doesn't support Memory (use East US 2)."
+    )
+    return []
 
 
 async def forget(client: AIProjectClient, memory_id: str) -> None:
