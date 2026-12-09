@@ -42,7 +42,7 @@ The resource group, Foundry resource and project are separate from any existing 
 3. Deployment type **Global Standard**, deployment name `gpt-4.1-mini`, then **Deploy**.
 4. Repeat for the embedding model: **Deploy model** → `text-embedding-3-small`, deployment name `text-embedding-3-small`. Foundry Memory uses it to find relevant memories.
 
-The memory store itself is created by `demo.py` on the first run (procedural memory turned on), so there is nothing else to set up in the portal.
+The memory store itself is created by `demo.py` on the first run (procedural memory turned on), so the only other portal setup for memory is the project identity role at the end of step 3.
 
 ## 3. Check access
 
