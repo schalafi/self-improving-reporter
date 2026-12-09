@@ -58,6 +58,8 @@ About the role (source: [Role-based access control for Microsoft Foundry](https:
 - When you create the resource from the portal and are allowed to assign roles (for example, Owner on the subscription), the portal assigns **Foundry User** to you automatically. It is not automatic when the resource is created from the CLI or SDK.
 - Do not use **Azure AI Developer**: despite its name, it applies to Azure Machine Learning workspaces and Foundry hubs, not Foundry projects.
 
+**The project needs a role too.** Foundry Memory calls the models as the project's managed identity. In the project, turn on **Resource Management → Identity → System assigned**, then give that identity **Foundry User** on the Foundry resource (same IAM page, *Assign access to: Managed identity*). Without it, saving memories fails with `401`.
+
 ## 4. Copy the project endpoint
 
 On the project's **Overview** page in the Foundry portal, copy the **project endpoint**. It has the form:
@@ -128,8 +130,9 @@ MEMORY_SCOPE=pm-weekly-report
 ## 6. Sign in and run (own machine)
 
 ```bash
-az login                 # choose Azure subscription 1
-python demo.py --reset   # --reset clears procedures.json for a clean demo
+az login                    # choose Azure subscription 1
+python demo.py --self-test  # first: proves memories are stored and recalled (expect PASS)
+python demo.py --reset      # the demo, starting with an empty memory scope
 ```
 
 ---
@@ -140,6 +143,7 @@ python demo.py --reset   # --reset clears procedures.json for a clean demo
 |---------|-----|
 | `KeyError: 'FOUNDRY_PROJECT_ENDPOINT'` | `.env` is missing or not in `demo/`. Copy `.env.example` and fill it in. |
 | `401` / `PermissionDenied` | Assign the **Foundry User** role (step 3). Role changes can take a few minutes. |
+| `401 Authentication` on a model deployment during the memory update | The project's managed identity has no access: give it **Foundry User** on the resource (end of step 3). |
 | `DeploymentNotFound` | `FOUNDRY_MODEL` and `FOUNDRY_EMBEDDING_MODEL` must match the deployment names in step 2 exactly. |
 | Memory store errors (404 on `memory_stores`, feature not available) | The resource is in a region without Foundry Memory. Create it in East US 2 or another supported region. |
 | "FOUNDRY MEMORY: what was learned" stays empty | Extraction runs in the background and can take a minute. Re-run without `--reset` to check, or look at the store in the Foundry portal. |
