@@ -91,6 +91,7 @@ Steps:
 4. **Run the demo:**
    ```bash
    cd demo
+   python demo.py --self-test   # expect PASS first
    python demo.py --reset
    ```
 
