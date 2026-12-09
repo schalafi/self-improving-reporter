@@ -153,7 +153,7 @@ def likely_cause(error: str) -> str:
     if "401" in error or "403" in error or "Authentication" in error:
         return ("Foundry Memory calls the models with the PROJECT's managed identity, and it has no access. "
                 "Turn on the project's system-assigned identity and give it the Foundry User role "
-                "on the Foundry resource (configuration guide, step 3).")
+                "on the Foundry resource.")
     if "DeploymentNotFound" in error or "404" in error:
         return "FOUNDRY_MODEL / FOUNDRY_EMBEDDING_MODEL in .env don't match the deployment names in the project."
     return "the project's region doesn't support Foundry Memory (use East US 2)."
