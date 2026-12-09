@@ -20,6 +20,11 @@
       "title": "Sprint forecast",
       "feedback": "From now on, add a 'Forecast' column to the overview table: the % of committed points we will finish at the current pace. Under 80% means at least Amber.",
       "look_for": "A Forecast % column in the overview table, and RAG reasons that mention it."
+    },
+    {
+      "title": "Visual report",
+      "feedback": "In every report, make the report more visual. Start with a summary table that has all the key information, and end with only the important pending items, highlighted with colored status icons (red,yellow,green) and Markdown formatting.",
+      "look_for": "A summary table at the top, and a short list of important pending items at the end with red, yellow and green status markers."
     }
   ]
 }
