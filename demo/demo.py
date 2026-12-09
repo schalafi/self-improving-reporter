@@ -100,6 +100,8 @@ async def write_report(project_client, week: str, label: str):
 async def main() -> None:
     parser = argparse.ArgumentParser(description="Procedural memory demo with Microsoft Foundry Memory.")
     parser.add_argument("--reset", action="store_true", help="forget everything learned in the demo's memory scope first")
+    parser.add_argument("--show-memory", action="store_true", help="print what Foundry Memory really stores, then exit")
+    parser.add_argument("--self-test", action="store_true", help="write, read back and delete a test memory, then exit")
     args = parser.parse_args()  # a typo such as "reset" without dashes stops here instead of being ignored
 
     load_dotenv(Path(__file__).parent / ".env")  # demo/.env, wherever you run from
@@ -109,6 +111,11 @@ async def main() -> None:
     logging.getLogger("agent_framework_foundry").addHandler(ShowMemoryErrors(logging.WARNING))
 
     async with memory.project_client() as project_client:
+        if args.show_memory:
+            return await memory.show_memory(project_client)
+        if args.self_test:
+            sys.exit(0 if await memory.self_test(project_client) else 1)
+
         print(f"Connecting to Foundry Memory (store '{memory.store_name()}', scope '{memory.scope()}')...")
         await memory.ensure_store(project_client)
         if args.reset:

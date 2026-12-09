@@ -68,6 +68,11 @@ Steps 1 to 3 happen in Foundry in the background, which is why the demo waits fo
 
 Each run saves into its own folder, `output/run-<date>-<time>/`, so nothing is overwritten. Every PDF starts with its version and the feedback behind it, and ends with **Recalled from Foundry Memory**: the memories the agent got. `q` at any prompt (or Ctrl+C) stops the demo cleanly. Any memory problem during the run prints a **MEMORY ERROR** line.
 
+**Check that memories are really stored** (no demo run needed):
+
+- `python demo.py --show-memory`: the store's settings and every memory the agent can recall (via `search_memories`, the call the agent uses), plus the raw `list_memories` answer for comparison.
+- `python demo.py --self-test`: writes one test memory into a separate scope, reads it back with search, deletes the scope, and prints **PASS** or **FAIL** with the step that failed. Run it first on a new project or region.
+
 To show memory across runs: run once with `--reset` and give feedback, then run again **without** `--reset` and press Enter at the feedback prompt. The new week 1 draft already follows the feedback, and its panel shows why.
 
 **Try several pieces of feedback.** Give several in one run to get one PDF per feedback, or one per run: `--reset` shows one on its own, and running without it shows how new feedback is added to what was already learned. Examples to copy and paste are in `data/feedback_samples.json`.
