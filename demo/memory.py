@@ -148,6 +148,17 @@ async def show_memory(client: AIProjectClient) -> None:
         print("  (none)")
 
 
+def likely_cause(error: str) -> str:
+    """Turn the error text into the most likely fix."""
+    if "401" in error or "403" in error or "Authentication" in error:
+        return ("Foundry Memory calls the models with the PROJECT's managed identity, and it has no access. "
+                "Turn on the project's system-assigned identity and give it the Foundry User role "
+                "on the Foundry resource.")
+    if "DeploymentNotFound" in error or "404" in error:
+        return "FOUNDRY_MODEL / FOUNDRY_EMBEDDING_MODEL in .env don't match the deployment names in the project."
+    return "the project's region doesn't support Foundry Memory (use East US 2)."
+
+
 async def self_test(client: AIProjectClient) -> bool:
     """Write one fact into a throwaway scope, read it back with search, then delete the scope."""
     test_scope = f"{scope()}-selftest"
@@ -186,8 +197,7 @@ async def self_test(client: AIProjectClient) -> bool:
         return True
     except Exception as e:
         print(f"\nSELF-TEST FAIL at step '{step}': {type(e).__name__}: {e}")
-        print("Likely cause: the Foundry project's region doesn't support Memory (use East US 2), "
-              "or a model deployment in .env is wrong.")
+        print(f"Likely cause: {likely_cause(str(e))}")
         return False
     finally:
         try:
